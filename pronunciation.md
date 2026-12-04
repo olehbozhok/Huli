@@ -127,6 +127,8 @@ a b d e f g h i j k l m n o p q r s t u v x z
 | **pravo** | прАво | [ˈpravɔ] |
 | **livori** | лівОрі | [liˈvɔri] |
 | **pravori** | правОрі | [praˈvɔri] |
+| **ume** | Уме | [ˈumɛ] |
+| **dudu** | дУду | [ˈdudu] |
 
 **zai** і **hai** допустимо читати одним складом: «зАй» [zaj], «хАй» [xaj].
 
