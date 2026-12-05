@@ -289,6 +289,7 @@
 | **uri** | ходити в туалет |
 | **kosto** | коштувати |
 | **moga** | могти |
+| **krek** | ламати |
 
 **lena**, **es**, **ima**, **treb** — чотири окремі слова для різних ролей «бути» і «мати»:
 - місце — **lena**: **Mi lena tute** — Я тут; **Mi ta lena tamo** — Я був там;
@@ -328,6 +329,10 @@
 - **Mi ni moga iri** — Я не можу йти.
 - **Tu moga ka maa?** — Ти можеш побалакати?
 
+**krek** — ламати:
+- **Mi krek stulkano** — Я ламаю стілець.
+- **Stulkano ho krek** — Стілець ламається (див. розділ 8b).
+
 **luma** і **ka**:
 - **Mi luma** — Я говорю (можна й наодинці).
 - **Mi ka** — Я балакаю (з кимось).
@@ -364,6 +369,7 @@
 - **Sondo ho vidi** — Сонце видно.
 - **Tu ho murr maa?** — Тебе чути?
 - **To ho ven boma** — Це легко зрозуміти.
+- **Stulkano ho krek** — Стілець ламається.
 
 Порядок часток: **ni** і часова частка → **ho** → **fa** → дієслово:
 - **Sondo ni ho vidi** — Сонця не видно.
@@ -714,7 +720,7 @@ to, tute, tamo
 livo, pravo, livori, pravori
 
 ### Дієслова
-murr, vidi, luma, ka, ven, voli, iri, naro, stul, duba, meto, aau, lena, es, ima, treb, par, doke, hapo, uri, kosto, moga
+murr, vidi, luma, ka, ven, voli, iri, naro, stul, duba, meto, aau, lena, es, ima, treb, par, doke, hapo, uri, kosto, moga, krek
 
 ### Стани й прикметники
 boma, bomela, ni bomela, vema, liri, rado
