@@ -91,7 +91,7 @@
 - **Urikano lena pravori** — Туалет праворуч.
 - **Mi vidi livori stulkano** — Я бачу ліворуч стілець.
 - **Mi vidi stulkano livo** — Я бачу лівий стілець.
-- **Stulkano livo es tamo** — Лівий стілець там.
+- **Stulkano livo lena tamo** — Лівий стілець там.
 
 «Від кого чи чого» — через **de**, після прислівника:
 - **Mi stul livori de tu** — Я сиджу ліворуч від тебе.
