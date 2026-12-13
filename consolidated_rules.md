@@ -525,6 +525,7 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 | **liri** | зацікавлений |
 | **rado** | готовий |
 | **hou** | новий |
+| **balabala** | веселий (те, що веселить) |
 
 Конструкція стану: **підмет + naro + стан**
 - **Mi naro boma** — Я почуваюся добре.
@@ -549,6 +550,11 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 - **Dau es boma** — День хороший.
 - **Bro es boma** — Брат хороший (така в нього вдача).
 - **Bro naro boma** — Брат почувається добре.
+
+**balabala** — «веселий» як ознака того, що веселить: життя, свято, людина за вдачею. Уживається з **es** і після іменника. Внутрішній стан, як почуваєшся, — **bomela** з **naro**:
+- **Dau es balabala** — День веселий.
+- **Mi vidi lin balabala** — Я бачу веселу людину.
+- **Mi naro bomela** — Я радісний.
 
 **hou** — «новий» — прикметник, тож уживається з **es** або після іменника:
 - **Stulkano es hou** — Стілець новий.
@@ -1044,7 +1050,7 @@ livo, pravo, livori, pravori
 murr, vidi, luma, ka, ven, voli, iri, naro, stul, duba, meto, aau, lena, es, ima, treb, par, doke, hapo, uri, kosto, moga, krek, tai, sta, pango, pura, kura
 
 ### Стани й прикметники
-boma, bomela, ni bomela, vema, liri, rado, hou, dubatai, uritai, stultai, vemasta, bomelasta, radosta
+boma, bomela, ni bomela, vema, liri, rado, hou, balabala, dubatai, uritai, stultai, vemasta, bomelasta, radosta
 
 ### Іменники
 lin, gova, naro, nato, grondo, sondo, vindo, stulka, stulkana, stulkano, dubakano, urikano, hare, minu, seku, aro, dau, voe, aau, lin grondo urra, bro, sro, paro, maro, pamaro, loko, nami, pangopin, kura
