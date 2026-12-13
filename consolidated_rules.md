@@ -368,6 +368,7 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 | **sta** | ставати (набувати нового стану) |
 | **pango** | планувати |
 | **pura** | наповнювати; виконувати |
+| **kura** | жити, проживати життя; іменник — життя |
 
 **lena**, **es**, **ima**, **treb** — чотири окремі слова для різних ролей «бути» і «мати»:
 - місце — **lena**: **Mi lena tute** — Я тут; **Mi ta lena tamo** — Я був там; так само «є» в певному місці: **Voe lena tute maa?** — Тут є вода?, **Voe ni lena tute** — Тут немає води;
@@ -443,6 +444,14 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 - **Mi lu pura mi pangopin** — Я виконаю свій план.
 
 Без контексту речення двозначне: **Mi pura ho** — Я щось наповнюю / виконую.
+
+**kura** — жити, проживати життя (як живеш, що переживаєш), і іменник «життя». Значення визначає позиція, як у **aau**:
+- дієслово: **San ta kura boma** — Він жив добре;
+- іменник: **Kura de bro es boma** — Життя брата хороше; **tu kura** — твоє життя.
+
+**kurapin** (розділ 11f) — не «життя», а «прожите»: **San ven tu kurapin** — Він знає, що ти прожив.
+
+«Мешкати» — не **kura**, а **na lena** (зазвичай перебувати): **Tu na lena kee loko maa?** — Де ти живеш?
 
 **luma** і **ka**:
 - **Mi luma** — Я говорю (можна й наодинці).
@@ -1032,13 +1041,13 @@ to, tute, tamo
 livo, pravo, livori, pravori
 
 ### Дієслова
-murr, vidi, luma, ka, ven, voli, iri, naro, stul, duba, meto, aau, lena, es, ima, treb, par, doke, hapo, uri, kosto, moga, krek, tai, sta, pango, pura
+murr, vidi, luma, ka, ven, voli, iri, naro, stul, duba, meto, aau, lena, es, ima, treb, par, doke, hapo, uri, kosto, moga, krek, tai, sta, pango, pura, kura
 
 ### Стани й прикметники
 boma, bomela, ni bomela, vema, liri, rado, hou, dubatai, uritai, stultai, vemasta, bomelasta, radosta
 
 ### Іменники
-lin, gova, naro, nato, grondo, sondo, vindo, stulka, stulkana, stulkano, dubakano, urikano, hare, minu, seku, aro, dau, voe, aau, lin grondo urra, bro, sro, paro, maro, pamaro, loko, nami, pangopin
+lin, gova, naro, nato, grondo, sondo, vindo, stulka, stulkana, stulkano, dubakano, urikano, hare, minu, seku, aro, dau, voe, aau, lin grondo urra, bro, sro, paro, maro, pamaro, loko, nami, pangopin, kura
 
 ### Кількість і множина
 mava, mala, har, urra

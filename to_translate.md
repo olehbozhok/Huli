@@ -94,6 +94,9 @@ Zadau.\
 Predau.\
 Вчора.
 
+Tu na lena kee loko maa?\
+Де ти живеш?
+
 ## Наказовий спосіб: бракує слів
 
 [Дайте] do voe ui mi, lu doke.\
@@ -173,9 +176,6 @@ Mi naro [голодний].\
 
 [Вимикач] lena kee loko maa?\
 Де вимикач?
-
-Tu na [жити] kee loko maa?\
-Де ти живеш?
 
 ### Базові
 
