@@ -730,10 +730,17 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 | **paro** | папа |
 | **maro** | мама |
 | **pamaro** | батьки |
+| **pangopin** | план (розділ 11f) |
+| **kura** | життя (розділ 8) |
+| **varna** | колір |
 
 - **San es mi paro** — Він мій папа.
 - **Saan es mi maro** — Вона моя мама.
 - **Mi vidi mi pamaro** — Я бачу своїх батьків.
+
+**varna** — колір. Окремого слова «барвистий» немає: кажуть, що щось має багато кольорів, — **ima mava varna urra**:
+- **Stulkano es kee varna maa?** — Якого кольору стілець?
+- **Stulkano ima mava varna urra** — Стілець барвистий (має багато кольорів).
 
 Час на годиннику передають явно, через те, що бачать:
 - **Mi vidi du hare** — На годиннику друга (дослівно: я бачу 2 години).
@@ -1053,7 +1060,7 @@ murr, vidi, luma, ka, ven, voli, iri, naro, stul, duba, meto, aau, lena, es, ima
 boma, bomela, ni bomela, vema, liri, rado, hou, balabala, dubatai, uritai, stultai, vemasta, bomelasta, radosta
 
 ### Іменники
-lin, gova, naro, nato, grondo, sondo, vindo, stulka, stulkana, stulkano, dubakano, urikano, hare, minu, seku, aro, dau, voe, aau, lin grondo urra, bro, sro, paro, maro, pamaro, loko, nami, pangopin, kura
+lin, gova, naro, nato, grondo, sondo, vindo, stulka, stulkana, stulkano, dubakano, urikano, hare, minu, seku, aro, dau, voe, aau, lin grondo urra, bro, sro, paro, maro, pamaro, loko, nami, pangopin, kura, varna
 
 ### Кількість і множина
 mava, mala, har, urra
