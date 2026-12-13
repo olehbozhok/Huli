@@ -140,6 +140,7 @@ a b d e f g h i j k l m n o p q r s t u v x z
 | **hou** | хОу | [ˈxɔu] |
 | **pango** | пАнґо | [ˈpanɡɔ] |
 | **pangopin** | панґопІн | [panɡɔˈpin] |
+| **pura** | пУра | [ˈpura] |
 
 **zai**, **hai** і **tai** допустимо читати одним складом: «зАй» [zaj], «хАй» [xaj], «тАй» [taj].
 

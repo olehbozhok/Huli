@@ -367,6 +367,7 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 | **tai** | бажати (того, що не залежить від волі) |
 | **sta** | ставати (набувати нового стану) |
 | **pango** | планувати |
+| **pura** | наповнювати; виконувати |
 
 **lena**, **es**, **ima**, **treb** — чотири окремі слова для різних ролей «бути» і «мати»:
 - місце — **lena**: **Mi lena tute** — Я тут; **Mi ta lena tamo** — Я був там; так само «є» в певному місці: **Voe lena tute maa?** — Тут є вода?, **Voe ni lena tute** — Тут немає води;
@@ -435,6 +436,13 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 Поступову зміну, «ставати все більш таким», як внутрішній стан передає суфікс **-sta** (розділ 11e).
 
 Результат дії позначає суфікс **-pin** (розділ 11f): **pango** — планувати, **pangopin** — план.
+
+**pura** — наповнювати й виконувати. Що саме, видно з того, що наповнюють: виконаний план — це наповнений план:
+- **Lin urra pura loko** — Люди заповнюють місце.
+- **Mi pura gova su ho hou** — Я наповнюю голову чимось новим.
+- **Mi lu pura mi pangopin** — Я виконаю свій план.
+
+Без контексту речення двозначне: **Mi pura ho** — Я щось наповнюю / виконую.
 
 **luma** і **ka**:
 - **Mi luma** — Я говорю (можна й наодинці).
@@ -1024,7 +1032,7 @@ to, tute, tamo
 livo, pravo, livori, pravori
 
 ### Дієслова
-murr, vidi, luma, ka, ven, voli, iri, naro, stul, duba, meto, aau, lena, es, ima, treb, par, doke, hapo, uri, kosto, moga, krek, tai, sta, pango
+murr, vidi, luma, ka, ven, voli, iri, naro, stul, duba, meto, aau, lena, es, ima, treb, par, doke, hapo, uri, kosto, moga, krek, tai, sta, pango, pura
 
 ### Стани й прикметники
 boma, bomela, ni bomela, vema, liri, rado, hou, dubatai, uritai, stultai, vemasta, bomelasta, radosta
