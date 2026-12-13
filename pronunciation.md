@@ -137,6 +137,7 @@ a b d e f g h i j k l m n o p q r s t u v x z
 | **piupiu** | пІупіу | [ˈpiupiu] |
 | **anpiu** | Анпіу | [ˈanpiu] |
 | **anpiupiu** | Анпіупіу | [ˈanpiupiu] |
+| **hou** | хОу | [ˈxɔu] |
 
 **zai**, **hai** і **tai** допустимо читати одним складом: «зАй» [zaj], «хАй» [xaj], «тАй» [taj].
 

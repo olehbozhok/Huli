@@ -504,6 +504,7 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 | **vema** | втомлений |
 | **liri** | зацікавлений |
 | **rado** | готовий |
+| **hou** | новий |
 
 Конструкція стану: **підмет + naro + стан**
 - **Mi naro boma** — Я почуваюся добре.
@@ -528,6 +529,11 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 - **Dau es boma** — День хороший.
 - **Bro es boma** — Брат хороший (така в нього вдача).
 - **Bro naro boma** — Брат почувається добре.
+
+**hou** — «новий» — прикметник, тож уживається з **es** або після іменника:
+- **Stulkano es hou** — Стілець новий.
+- **Mi vidi stulkano hou** — Я бачу новий стілець.
+- **Mi voli vidi ho hou** — Я хочу побачити щось нове.
 
 **es** і **sta** утворюють пару: **es** — «бути таким», **sta** — «ставати таким» (розділ 8):
 - **Dau es boma** — День хороший. **Dau lu sta boma** — День стане хорошим.
@@ -999,7 +1005,7 @@ livo, pravo, livori, pravori
 murr, vidi, luma, ka, ven, voli, iri, naro, stul, duba, meto, aau, lena, es, ima, treb, par, doke, hapo, uri, kosto, moga, krek, tai, sta
 
 ### Стани й прикметники
-boma, bomela, ni bomela, vema, liri, rado, dubatai, uritai, stultai, vemasta, bomelasta, radosta
+boma, bomela, ni bomela, vema, liri, rado, hou, dubatai, uritai, stultai, vemasta, bomelasta, radosta
 
 ### Іменники
 lin, gova, naro, nato, grondo, sondo, vindo, stulka, stulkana, stulkano, dubakano, urikano, hare, minu, seku, aro, dau, voe, aau, lin grondo urra, bro, sro, paro, maro, pamaro, loko, nami
