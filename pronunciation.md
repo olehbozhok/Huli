@@ -140,6 +140,7 @@ a b d e f g h i j k l m n o p q r s t u v x z
 | **hou** | хОу | [ˈxɔu] |
 | **pango** | пАнґо | [ˈpanɡɔ] |
 | **pangopin** | панґопІн | [panɡɔˈpin] |
+| **bomelapin** | бомелапІн | [bɔmɛlaˈpin] |
 | **pura** | пУра | [ˈpura] |
 | **kura** | кУра | [ˈkura] |
 | **balabala** | бАлабала | [ˈbalabala] |
@@ -147,7 +148,7 @@ a b d e f g h i j k l m n o p q r s t u v x z
 
 **zai**, **hai** і **tai** допустимо читати одним складом: «зАй» [zaj], «хАй» [xaj], «тАй» [taj].
 
-У словах із суфіксами **-tai**, **-sta** і **-pin** наголос падає на суфікс: **dubatai** — «дубатАі», **uritai** — «урітАі», **stultai** — «стултАі», **vemasta** — «вемастА», **bomelasta** — «бомеластА», **pangopin** — «панґопІн».
+У словах із суфіксами **-tai**, **-sta** і **-pin** наголос падає на суфікс: **dubatai** — «дубатАі», **uritai** — «урітАі», **stultai** — «стултАі», **vemasta** — «вемастА», **bomelasta** — «бомеластА», **pangopin** — «панґопІн», **bomelapin** — «бомелапІн».
 
 Приклад: **Mi stul hai** — «мі стул хАі» [mi stul ˈxai] — Я ще сиджу.
 

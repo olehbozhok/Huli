@@ -556,6 +556,9 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 - **Mi vidi lin balabala** — Я бачу веселу людину.
 - **Mi naro bomela** — Я радісний.
 
+Іменник від стану чи прикметника утворює **-pin** (розділ 11f): **bomela** → **bomelapin** — радість:
+- **Mi ka su bomelapin** — Я говорю з радістю.
+
 **hou** — «новий» — прикметник, тож уживається з **es** або після іменника:
 - **Stulkano es hou** — Стілець новий.
 - **Mi vidi stulkano hou** — Я бачу новий стілець.
@@ -731,6 +734,7 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 | **maro** | мама |
 | **pamaro** | батьки |
 | **pangopin** | план (розділ 11f) |
+| **bomelapin** | радість (розділ 11f) |
 | **kura** | життя (розділ 8) |
 | **varna** | колір |
 
@@ -859,7 +863,9 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 - **Mi naro vemasta** — Я втомлююся (стаю все більш утомленим).
 
 ## 11f. Словотвір: **-pin**
-**дієслово + pin** — те, що з дії вийшло, її результат. Суфікс додають до будь-якого дієслова:
+**-pin** робить з присудка річ, яку можна мати (**ima pangopin**, **ima bomelapin**). Що саме виходить, залежить від основи: від дієслова — результат дії, від стану чи прикметника — сам стан.
+
+**дієслово + pin** — те, що з дії вийшло, її результат, а не сама дія (**kurapin** — «прожите», а не «життя», розділ 8). Суфікс додають до будь-якого дієслова:
 - **pango** (планувати) → **pangopin** — план;
 - **vidi** (бачити) → **vidipin** — побачене;
 - **luma** (говорити) → **lumapin** — сказане;
@@ -871,6 +877,18 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 - **Mi pango iri tamo** — Я планую піти туди.
 - **Mi pangopin es boma** — Мій план хороший.
 - **Mi ven tu lumapin** — Я розумію сказане тобою.
+
+**стан або прикметник + pin** — сам стан як річ. Суфікс додають до будь-якого стану чи прикметника, зокрема до станів на **-tai** і **-sta** (розділи 11c, 11e):
+- **bomela** (радісний) → **bomelapin** — радість;
+- **vema** (втомлений) → **vemapin** — втома;
+- **balabala** (веселий) → **balabalapin** — веселощі;
+- **dubatai** (хочеться спати) → **dubataipin** — сонливість.
+
+Приклади:
+- **Mi ka su bomelapin** — Я говорю з радістю.
+- **Mi ven tu vemapin** — Я розумію твою втому.
+
+Якщо слово є дієсловом, **-pin** читається за дієслівним значенням: **aaupin** — результат дії «боліти», а не «біль». «Біль» — сам **aau** за позицією (розділ 8): **tu aau** — твій біль.
 
 ## 12. **boma** — прикметник і прислівник
 Закінчень у Huli немає (крім **-a** порядкових чисел, розділ 10a), тож частину мови визначає позиція:
@@ -1060,7 +1078,7 @@ murr, vidi, luma, ka, ven, voli, iri, naro, stul, duba, meto, aau, lena, es, ima
 boma, bomela, ni bomela, vema, liri, rado, hou, balabala, dubatai, uritai, stultai, vemasta, bomelasta, radosta
 
 ### Іменники
-lin, gova, naro, nato, grondo, sondo, vindo, stulka, stulkana, stulkano, dubakano, urikano, hare, minu, seku, aro, dau, voe, aau, lin grondo urra, bro, sro, paro, maro, pamaro, loko, nami, pangopin, kura, varna
+lin, gova, naro, nato, grondo, sondo, vindo, stulka, stulkana, stulkano, dubakano, urikano, hare, minu, seku, aro, dau, voe, aau, lin grondo urra, bro, sro, paro, maro, pamaro, loko, nami, pangopin, bomelapin, kura, varna
 
 ### Кількість і множина
 mava, mala, har, urra
