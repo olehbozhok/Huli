@@ -370,6 +370,7 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 | **pura** | наповнювати; виконувати |
 | **kura** | жити, проживати життя; іменник — життя |
 | **sabi** | сумувати, сумувати за кимось; іменник — сум |
+| **tasa** | досягати (мети), дістатися (місця) |
 
 **lena**, **es**, **ima**, **treb** — чотири окремі слова для різних ролей «бути» і «мати»:
 - місце — **lena**: **Mi lena tute** — Я тут; **Mi ta lena tamo** — Я був там; так само «є» в певному місці: **Voe lena tute maa?** — Тут є вода?, **Voe ni lena tute** — Тут немає води;
@@ -460,6 +461,11 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 - іменник «сум» — у позиції іменника: **Mi ven tu sabi** — Я розумію твій сум; **Mi ka su sabi** — Я говорю із сумом. Окреме речення **Tu sabi** — це «Ти сумуєш», а не «твій сум».
 
 «Не радісний» без суму — **ni bomela** (розділ 9).
+
+**tasa** — досягати: і мети, і місця. Що саме, видно з додатка:
+- **Mi lu tasa tamo za du hare** — Я дістануся туди через дві години.
+- **San ta mava tasa** — Він багато досяг.
+- **tasapin** (розділ 11f) — досягнення: **Mi ven tu tasapin urra** — Я знаю твої досягнення.
 
 **luma** і **ka**:
 - **Mi luma** — Я говорю (можна й наодинці).
@@ -746,6 +752,7 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 | **srafi** | дівчина (партнерка) |
 | **brafi** | хлопець (партнер) |
 | **pangopin** | план (розділ 11f) |
+| **tasapin** | досягнення (розділ 11f) |
 | **bomelapin** | радість (розділ 11f) |
 | **kura** | життя (розділ 8) |
 | **sabi** | сум (розділ 8) |
@@ -888,7 +895,8 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 - **pango** (планувати) → **pangopin** — план;
 - **vidi** (бачити) → **vidipin** — побачене;
 - **luma** (говорити) → **lumapin** — сказане;
-- **krek** (ламати) → **krekpin** — злам, уламок.
+- **krek** (ламати) → **krekpin** — злам, уламок;
+- **tasa** (досягати) → **tasapin** — досягнення.
 
 **-kano** і **-pin** утворюють пару: **-kano** — те, на чому чи в чому роблять дію (розділ 11a), **-pin** — те, що з дії вийшло.
 
@@ -1091,13 +1099,13 @@ to, tute, tamo
 livo, pravo, livori, pravori
 
 ### Дієслова
-murr, vidi, luma, ka, ven, voli, iri, naro, stul, duba, meto, aau, lena, es, ima, treb, par, doke, hapo, uri, kosto, moga, krek, tai, sta, pango, pura, kura, sabi
+murr, vidi, luma, ka, ven, voli, iri, naro, stul, duba, meto, aau, lena, es, ima, treb, par, doke, hapo, uri, kosto, moga, krek, tai, sta, pango, pura, kura, sabi, tasa
 
 ### Стани й прикметники
 boma, bomela, ni bomela, vema, liri, rado, hou, balabala, dubatai, uritai, stultai, vemasta, bomelasta, radosta
 
 ### Іменники
-lin, gova, naro, nato, grondo, sondo, vindo, stulka, stulkana, stulkano, dubakano, urikano, hare, minu, seku, aro, dau, voe, aau, lin grondo urra, bro, sro, paro, maro, pamaro, rafi, srafi, brafi, loko, nami, pangopin, bomelapin, kura, sabi, varna
+lin, gova, naro, nato, grondo, sondo, vindo, stulka, stulkana, stulkano, dubakano, urikano, hare, minu, seku, aro, dau, voe, aau, lin grondo urra, bro, sro, paro, maro, pamaro, rafi, srafi, brafi, loko, nami, pangopin, tasapin, bomelapin, kura, sabi, varna
 
 ### Кількість і множина
 mava, mala, har, urra

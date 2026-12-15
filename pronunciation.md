@@ -147,6 +147,8 @@ a b d e f g h i j k l m n o p q r s t u v x z
 | **rafi** | рАфі | [ˈrafi] |
 | **srafi** | срАфі | [ˈsrafi] |
 | **brafi** | брАфі | [ˈbrafi] |
+| **tasa** | тАса | [ˈtasa] |
+| **tasapin** | тасапІн | [tasaˈpin] |
 | **balabala** | бАлабала | [ˈbalabala] |
 | **varna** | вАрна | [ˈʋarna] |
 
