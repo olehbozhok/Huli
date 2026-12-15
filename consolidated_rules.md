@@ -224,8 +224,8 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 
 Приклади:
 - **Mi ni murr tu** — Я не чую тебе.
-- **San naro ni bomela** — Він сумний (не радісний).
-- **ni bomela** — сумний.
+- **San naro ni bomela** — Він не радісний.
+- **ni bomela** — не радісний.
 - **Mi ta ni luma** — Я не говорив.
 - **Mi ni ta luma** — Я говорив не в минулому (можливо, ще скажу).
 - **Mi na ni luma** — Я зазвичай не говорю.
@@ -369,6 +369,7 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 | **pango** | планувати |
 | **pura** | наповнювати; виконувати |
 | **kura** | жити, проживати життя; іменник — життя |
+| **sabi** | сумувати, сумувати за кимось; іменник — сум |
 
 **lena**, **es**, **ima**, **treb** — чотири окремі слова для різних ролей «бути» і «мати»:
 - місце — **lena**: **Mi lena tute** — Я тут; **Mi ta lena tamo** — Я був там; так само «є» в певному місці: **Voe lena tute maa?** — Тут є вода?, **Voe ni lena tute** — Тут немає води;
@@ -447,11 +448,18 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 
 **kura** — жити, проживати життя (як живеш, що переживаєш), і іменник «життя». Значення визначає позиція, як у **aau**:
 - дієслово: **San ta kura boma** — Він жив добре;
-- іменник: **Kura de bro es boma** — Життя брата хороше; **tu kura** — твоє життя.
+- іменник: **Kura de bro es boma** — Життя брата хороше; **Mi ven tu kura** — Я знаю твоє життя. Окреме речення **Tu kura boma** — це «Ти живеш добре»: **tu kura** означає «твоє життя» лише в позиції іменника.
 
 **kurapin** (розділ 11f) — не «життя», а «прожите»: **San ven tu kurapin** — Він знає, що ти прожив.
 
 «Мешкати» — не **kura**, а **na lena** (зазвичай перебувати): **Tu na lena kee loko maa?** — Де ти живеш?
+
+**sabi** — сумувати, і іменник «сум». Значення визначає позиція, як у **aau**:
+- дієслово: **Mi sabi** — Я сумую; **Mi naro sabi** — Мені сумно (стан);
+- з додатком — за ким сумують: **Mi sabi tu** — Я сумую за тобою;
+- іменник «сум» — у позиції іменника: **Mi ven tu sabi** — Я розумію твій сум; **Mi ka su sabi** — Я говорю із сумом. Окреме речення **Tu sabi** — це «Ти сумуєш», а не «твій сум».
+
+«Не радісний» без суму — **ni bomela** (розділ 9).
 
 **luma** і **ka**:
 - **Mi luma** — Я говорю (можна й наодинці).
@@ -520,7 +528,7 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 |------|----------|
 | **boma** | добре |
 | **bomela** | радісний |
-| **ni bomela** | сумний |
+| **ni bomela** | не радісний |
 | **vema** | втомлений |
 | **liri** | зацікавлений |
 | **rado** | готовий |
@@ -534,7 +542,8 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 - **Mi naro liri** — Я зацікавлений.
 - **Mi naro rado** — Я готовий.
 - **Mi urra naro bomela** — Ми радісні (наш настрій радісний).
-- **San naro ni bomela** — Він сумний.
+- **San naro ni bomela** — Він не радісний.
+- **San naro sabi** — Йому сумно.
 - **Mi naro aau** — Мені боляче (на душі).
 
 **naro** — і іменник, і дієслово. Значення визначає позиція:
@@ -736,6 +745,7 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 | **pangopin** | план (розділ 11f) |
 | **bomelapin** | радість (розділ 11f) |
 | **kura** | життя (розділ 8) |
+| **sabi** | сум (розділ 8) |
 | **varna** | колір |
 
 - **San es mi paro** — Він мій папа.
@@ -1072,13 +1082,13 @@ to, tute, tamo
 livo, pravo, livori, pravori
 
 ### Дієслова
-murr, vidi, luma, ka, ven, voli, iri, naro, stul, duba, meto, aau, lena, es, ima, treb, par, doke, hapo, uri, kosto, moga, krek, tai, sta, pango, pura, kura
+murr, vidi, luma, ka, ven, voli, iri, naro, stul, duba, meto, aau, lena, es, ima, treb, par, doke, hapo, uri, kosto, moga, krek, tai, sta, pango, pura, kura, sabi
 
 ### Стани й прикметники
 boma, bomela, ni bomela, vema, liri, rado, hou, balabala, dubatai, uritai, stultai, vemasta, bomelasta, radosta
 
 ### Іменники
-lin, gova, naro, nato, grondo, sondo, vindo, stulka, stulkana, stulkano, dubakano, urikano, hare, minu, seku, aro, dau, voe, aau, lin grondo urra, bro, sro, paro, maro, pamaro, loko, nami, pangopin, bomelapin, kura, varna
+lin, gova, naro, nato, grondo, sondo, vindo, stulka, stulkana, stulkano, dubakano, urikano, hare, minu, seku, aro, dau, voe, aau, lin grondo urra, bro, sro, paro, maro, pamaro, loko, nami, pangopin, bomelapin, kura, sabi, varna
 
 ### Кількість і множина
 mava, mala, har, urra
@@ -1126,7 +1136,7 @@ ta, na, lu, ni, do, dodo, maa, voo, ja, bat, aba, kale, ke, beko, ake, kee, kilk
 - **Tu murr mi maa?** — Ти мене чуєш?
 - **Tu naro vema** — Ти втомлений.
 - **Mi urra naro bomela** — Ми радісні.
-- **San naro ni bomela** — Він сумний.
+- **San naro sabi** — Йому сумно.
 - **Mi vidi sondo** — Я бачу сонце.
 - **Mi vidi sondo urra** — Я бачу сонця.
 - **Mi murr vindo** — Я чую вітер.
@@ -1189,8 +1199,8 @@ ta, na, lu, ni, do, dodo, maa, voo, ja, bat, aba, kale, ke, beko, ake, kee, kilk
 ### Діалог 4. Настрій
 **A:** Tu naro bomela maa?\
 — Ти радісний?\
-**B:** Mi naro ni bomela. Mi naro vema.\
-— Я сумний. Я втомлений.\
+**B:** Mi naro sabi. Mi naro vema.\
+— Мені сумно. Я втомлений.\
 **A:** Tu voli ka maa?\
 — Ти хочеш балакати?\
 **B:** Mi ni voli ka. Mi voli murr.\
