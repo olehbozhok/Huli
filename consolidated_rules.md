@@ -742,6 +742,9 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 | **paro** | папа |
 | **maro** | мама |
 | **pamaro** | батьки |
+| **rafi** | друг, подруга (без стосунків) |
+| **srafi** | дівчина (партнерка) |
+| **brafi** | хлопець (партнер) |
 | **pangopin** | план (розділ 11f) |
 | **bomelapin** | радість (розділ 11f) |
 | **kura** | життя (розділ 8) |
@@ -751,6 +754,12 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 - **San es mi paro** — Він мій папа.
 - **Saan es mi maro** — Вона моя мама.
 - **Mi vidi mi pamaro** — Я бачу своїх батьків.
+
+**rafi** — друг будь-якої статі, без стосунків. **srafi** — дівчина (партнерка), **brafi** — хлопець (партнер). **s-** і **b-** у них, як у **sro** / **bro**, — частина слова, а не префікс. «Дівчина» й «хлопець» у значенні «молода жінка / молодий чоловік» — не ці слова:
+- **Saan es mi rafi** — Вона моя подруга.
+- **Saan es mi srafi** — Вона моя дівчина.
+- **San es mi brafi** — Він мій хлопець.
+- **Mi iri su mi rafi urra** — Я йду зі своїми друзями.
 
 **varna** — колір. Окремого слова «барвистий» немає: кажуть, що щось має багато кольорів, — **ima mava varna urra**:
 - **Stulkano es kee varna maa?** — Якого кольору стілець?
@@ -1088,7 +1097,7 @@ murr, vidi, luma, ka, ven, voli, iri, naro, stul, duba, meto, aau, lena, es, ima
 boma, bomela, ni bomela, vema, liri, rado, hou, balabala, dubatai, uritai, stultai, vemasta, bomelasta, radosta
 
 ### Іменники
-lin, gova, naro, nato, grondo, sondo, vindo, stulka, stulkana, stulkano, dubakano, urikano, hare, minu, seku, aro, dau, voe, aau, lin grondo urra, bro, sro, paro, maro, pamaro, loko, nami, pangopin, bomelapin, kura, sabi, varna
+lin, gova, naro, nato, grondo, sondo, vindo, stulka, stulkana, stulkano, dubakano, urikano, hare, minu, seku, aro, dau, voe, aau, lin grondo urra, bro, sro, paro, maro, pamaro, rafi, srafi, brafi, loko, nami, pangopin, bomelapin, kura, sabi, varna
 
 ### Кількість і множина
 mava, mala, har, urra
