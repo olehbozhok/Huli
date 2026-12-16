@@ -73,6 +73,7 @@ a b d e f g h i j k l m n o p q r s t u v x z
 | oo | оо | [ɔɔ] | **voo** |
 | uu | уу | [uu] | **suun** |
 | rr | рр | [rr] | **murr** — «мурр» [murr], **urra** |
+| mm | мм | [mm] | **bemm** — «бемм» [bɛmm], **bemmkano** |
 
 Приклад: **Tu murr mi maa?** — «ту мурр мі маА» [tu murr mi maˈa] — Ти мене чуєш?
 
@@ -152,6 +153,7 @@ a b d e f g h i j k l m n o p q r s t u v x z
 | **prosto** | прОсто | [ˈprɔstɔ] |
 | **juva** | Юва | [ˈjuʋa] |
 | **tempo** | тЕмпо | [ˈtɛmpɔ] |
+| **bemmkano** | беммкАно | [bɛmmˈkanɔ] |
 | **balabala** | бАлабала | [ˈbalabala] |
 | **varna** | вАрна | [ˈʋarna] |
 

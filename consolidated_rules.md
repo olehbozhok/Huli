@@ -370,6 +370,7 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 | **pura** | наповнювати; виконувати |
 | **kura** | жити, проживати життя; іменник — життя |
 | **sabi** | сумувати, сумувати за кимось; іменник — сум |
+| **bemm** | дзвонити в дзвін; іменник — дзвін (звук) |
 | **tasa** | досягати (мети), дістатися (місця) |
 
 **lena**, **es**, **ima**, **treb** — чотири окремі слова для різних ролей «бути» і «мати»:
@@ -466,6 +467,11 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 - **Mi lu tasa tamo za du hare** — Я дістануся туди через дві години.
 - **San ta mava tasa** — Він багато досяг.
 - **tasapin** (розділ 11f) — досягнення: **Mi ven tu tasapin urra** — Я знаю твої досягнення.
+
+**bemm** — дзвонити в дзвін, і іменник «дзвін» (звук). Значення визначає позиція, як у **aau**. Підмет — той, хто дзвонить; дзвін як річ уже входить у значення, тож додаток не потрібен. «Телефонувати» **bemm** не означає:
+- дієслово: **Lin bemm** — Людина дзвонить у дзвін; **Na bemm vekto** — Увечері дзвонять (розділ 7b);
+- іменник «дзвін» (звук) — у позиції іменника: **Mi murr bemm** — Я чую дзвін;
+- **bemmkano** (розділ 11a) — дзвін як річ, те, у що дзвонять. З **bi** він стає підметом (розділ 8b): **Bemmkano ta bemm bi** — Дзвін дзвонив; **Mi murr bemm de bemmkano** — Я чую дзвін дзвону.
 
 **luma** і **ka**:
 - **Mi luma** — Я говорю (можна й наодинці).
@@ -746,6 +752,7 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 | **stulkano** | стілець (те, на що можна сісти) |
 | **dubakano** | ліжко (те, на чому лежать) |
 | **urikano** | туалет (те, у що ходять у туалет) |
+| **bemmkano** | дзвін (те, у що дзвонять) |
 | **hare** | година |
 | **minu** | хвилина |
 | **seku** | секунда |
@@ -774,6 +781,7 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 | **bomelapin** | радість (розділ 11f) |
 | **kura** | життя (розділ 8) |
 | **sabi** | сум (розділ 8) |
+| **bemm** | дзвін — звук (розділ 8) |
 | **varna** | колір |
 
 - **San es mi paro** — Він мій папа.
@@ -857,7 +865,8 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 **дієслово + kano** — те, на чому чи в чому роблять дію:
 - **stul** (сидіти) → **stulkano** — стілець;
 - **duba** (лежати) → **dubakano** — ліжко;
-- **uri** (ходити в туалет) → **urikano** — туалет.
+- **uri** (ходити в туалет) → **urikano** — туалет;
+- **bemm** (дзвонити в дзвін) → **bemmkano** — дзвін.
 
 Приклади:
 - **Urikano lena kee loko maa?** — Де туалет?
@@ -1121,13 +1130,13 @@ to, tute, tamo
 livo, pravo, livori, pravori
 
 ### Дієслова
-murr, vidi, luma, ka, ven, voli, iri, naro, stul, duba, meto, aau, lena, es, ima, treb, par, doke, hapo, uri, kosto, moga, krek, tai, sta, pango, pura, kura, sabi, tasa
+murr, vidi, luma, ka, ven, voli, iri, naro, stul, duba, meto, aau, lena, es, ima, treb, par, doke, hapo, uri, kosto, moga, krek, tai, sta, pango, pura, kura, sabi, tasa, bemm
 
 ### Стани й прикметники
 boma, bomela, ni bomela, vema, liri, rado, hou, balabala, prosto, juva, dubatai, uritai, stultai, vemasta, bomelasta, radosta
 
 ### Іменники
-lin, gova, naro, nato, grondo, sondo, vindo, stulka, stulkana, stulkano, dubakano, urikano, hare, minu, seku, aro, tempo, dau, voe, aau, lin grondo urra, bro, sro, paro, maro, pamaro, rafi, srafi, brafi, loko, nami, pangopin, tasapin, bomelapin, kura, sabi, varna
+lin, gova, naro, nato, grondo, sondo, vindo, stulka, stulkana, stulkano, dubakano, urikano, bemmkano, hare, minu, seku, aro, tempo, dau, voe, aau, lin grondo urra, bro, sro, paro, maro, pamaro, rafi, srafi, brafi, loko, nami, pangopin, tasapin, bomelapin, kura, sabi, bemm, varna
 
 ### Кількість і множина
 mava, mala, har, urra
