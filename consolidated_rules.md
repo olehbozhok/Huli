@@ -541,6 +541,7 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 | **hou** | новий |
 | **balabala** | веселий (те, що веселить) |
 | **prosto** | простий |
+| **juva** | молодий (про вік живого) |
 
 Конструкція стану: **підмет + naro + стан**
 - **Mi naro boma** — Я почуваюся добре.
@@ -584,6 +585,11 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 - **Pangopin es prosto** — План простий.
 - **Mi voli vidi ho prosto** — Я хочу побачити щось просте.
 - **Pangopin es ni prosto** — План непростий.
+
+**juva** — «молодий» — прикметник про вік живого. **hou** — «новий» про речі й новизну, тож **lin hou** — нова людина (щойно з'явилася), а не молода:
+- **San es juva** — Він молодий.
+- **Mi vidi lin juva** — Я бачу молоду людину.
+- **Sro es piu juva** — Сестра молодша.
 
 **hou aro** — стала назва свята «Новий рік», як стала фраза **rakto boma**. Звичайний порядок **aro hou** означає новий рік як період:
 - **Hou aro boma!** — З Новим роком!
@@ -1118,7 +1124,7 @@ livo, pravo, livori, pravori
 murr, vidi, luma, ka, ven, voli, iri, naro, stul, duba, meto, aau, lena, es, ima, treb, par, doke, hapo, uri, kosto, moga, krek, tai, sta, pango, pura, kura, sabi, tasa
 
 ### Стани й прикметники
-boma, bomela, ni bomela, vema, liri, rado, hou, balabala, prosto, dubatai, uritai, stultai, vemasta, bomelasta, radosta
+boma, bomela, ni bomela, vema, liri, rado, hou, balabala, prosto, juva, dubatai, uritai, stultai, vemasta, bomelasta, radosta
 
 ### Іменники
 lin, gova, naro, nato, grondo, sondo, vindo, stulka, stulkana, stulkano, dubakano, urikano, hare, minu, seku, aro, tempo, dau, voe, aau, lin grondo urra, bro, sro, paro, maro, pamaro, rafi, srafi, brafi, loko, nami, pangopin, tasapin, bomelapin, kura, sabi, varna
