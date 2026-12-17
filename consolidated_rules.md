@@ -559,6 +559,7 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 | **prosto** | простий |
 | **juva** | молодий (про вік живого) |
 | **fuko** | багатий |
+| **zdor** | здоровий |
 
 Конструкція стану: **підмет + naro + стан**
 - **Mi naro boma** — Я почуваюся добре.
@@ -612,6 +613,11 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 - **San es fuko** — Він багатий.
 - **Mi vidi lin fuko** — Я бачу багату людину.
 - **Mi naro fuko** — Я почуваюся багатим.
+
+**zdor** — «здоровий», стан живого, тож уживається з **naro**. Іменник «здоров'я» — **zdorpin** (розділ 11f):
+- **Mi naro zdor** — Я здоровий.
+- **Bro lu sta zdor** — Брат одужає (стане здоровим).
+- **Zdorpin de bro es boma** — Здоров'я брата добре.
 
 **hou aro** — стала назва свята «Новий рік», як стала фраза **rakto boma**. Звичайний порядок **aro hou** означає новий рік як період:
 - **Hou aro boma!** — З Новим роком!
@@ -795,6 +801,7 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 | **pangopin** | план (розділ 11f) |
 | **tasapin** | досягнення (розділ 11f) |
 | **bomelapin** | радість (розділ 11f) |
+| **zdorpin** | здоров'я (розділ 11f) |
 | **kura** | життя (розділ 8) |
 | **sabi** | сум (розділ 8) |
 | **bemm** | дзвін — звук (розділ 8) |
@@ -1149,10 +1156,10 @@ livo, pravo, livori, pravori
 murr, vidi, luma, ka, ven, voli, iri, naro, stul, duba, meto, aau, lena, es, ima, treb, par, doke, hapo, uri, kosto, moga, krek, tai, sta, pango, pura, kura, sabi, tasa, bemm
 
 ### Стани й прикметники
-boma, bomela, ni bomela, vema, liri, rado, hou, balabala, prosto, juva, fuko, dubatai, uritai, stultai, vemasta, bomelasta, radosta
+boma, bomela, ni bomela, vema, liri, rado, hou, balabala, prosto, juva, fuko, zdor, dubatai, uritai, stultai, vemasta, bomelasta, radosta
 
 ### Іменники
-lin, gova, naro, nato, grondo, sondo, vindo, stulka, stulkana, stulkano, dubakano, urikano, bemmkano, hare, minu, seku, aro, tempo, dau, voe, aau, lin grondo urra, bro, sro, paro, maro, pamaro, rafi, srafi, brafi, loko, nami, pangopin, tasapin, bomelapin, kura, sabi, bemm, varna
+lin, gova, naro, nato, grondo, sondo, vindo, stulka, stulkana, stulkano, dubakano, urikano, bemmkano, hare, minu, seku, aro, tempo, dau, voe, aau, lin grondo urra, bro, sro, paro, maro, pamaro, rafi, srafi, brafi, loko, nami, pangopin, tasapin, bomelapin, zdorpin, kura, sabi, bemm, varna
 
 ### Кількість і множина
 mava, mala, har, urra
