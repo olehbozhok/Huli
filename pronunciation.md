@@ -168,6 +168,7 @@ a b d e f g h i j k l m n o p q r s t u v x z
 | **hizumu** | хІзуму | [ˈxizumu] |
 | **bupo** | бУпо | [ˈbupɔ] |
 | **gadu** | ґАду | [ˈɡadu] |
+| **zahu** | зАху | [ˈzaxu] |
 | **balabala** | бАлабала | [ˈbalabala] |
 | **varna** | вАрна | [ˈʋarna] |
 
