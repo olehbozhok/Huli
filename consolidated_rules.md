@@ -382,6 +382,7 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 | **sabi** | сумувати, сумувати за кимось; іменник — сум |
 | **bemm** | дзвонити в дзвін; іменник — дзвін (звук) |
 | **tasa** | досягати (мети), дістатися (місця) |
+| **gepa** | складати: з'єднувати частини в ціле |
 
 **lena**, **es**, **ima**, **treb** — чотири окремі слова для різних ролей «бути» і «мати»:
 - місце — **lena**: **Mi lena tute** — Я тут; **Mi ta lena tamo** — Я був там; так само «є» в певному місці: **Voe lena tute maa?** — Тут є вода?, **Voe ni lena tute** — Тут немає води;
@@ -486,6 +487,11 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 - дієслово: **Lin bemm** — Людина дзвонить у дзвін; **Na bemm vekto** — Увечері дзвонять (розділ 7b);
 - іменник «дзвін» (звук) — у позиції іменника: **Mi murr bemm** — Я чую дзвін;
 - **bemmkano** (розділ 11a) — дзвін як річ, те, у що дзвонять. З **bi** він стає підметом (розділ 8b): **Bemmkano ta bemm bi** — Дзвін дзвонив; **Mi murr bemm de bemmkano** — Я чую дзвін дзвону.
+
+**gepa** — складати, лише в значенні «з'єднувати частини в ціле» (мозаїку, конструктор, меблі). Інших значень (складати іспит, одяг, план) не має:
+- **Mi gepa stulkano** — Я складаю стілець.
+- **gepakano** (розділ 11a) — те, що складають, ціле в процесі складання: **Mi vidi gepakano de bro** — Я бачу те, що складає брат.
+- **gepapin** (розділ 11f) — складене ціле, результат складання: **Gepapin es boma** — Складене вийшло добре.
 
 **luma** і **ka**:
 - **Mi luma** — Я говорю (можна й наодинці).
@@ -780,6 +786,7 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 | **dubakano** | ліжко (те, на чому лежать) |
 | **urikano** | туалет (те, у що ходять у туалет) |
 | **bemmkano** | дзвін (те, у що дзвонять) |
+| **gepakano** | те, що складають, ціле в процесі складання |
 | **hare** | година |
 | **minu** | хвилина |
 | **seku** | секунда |
@@ -807,6 +814,7 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 | **tasapin** | досягнення (розділ 11f) |
 | **bomelapin** | радість (розділ 11f) |
 | **zdorpin** | здоров'я (розділ 11f) |
+| **gepapin** | складене ціле (розділ 11f) |
 | **kura** | життя (розділ 8) |
 | **sabi** | сум (розділ 8) |
 | **bemm** | дзвін — звук (розділ 8) |
@@ -894,7 +902,8 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 - **stul** (сидіти) → **stulkano** — стілець;
 - **duba** (лежати) → **dubakano** — ліжко;
 - **uri** (ходити в туалет) → **urikano** — туалет;
-- **bemm** (дзвонити в дзвін) → **bemmkano** — дзвін.
+- **bemm** (дзвонити в дзвін) → **bemmkano** — дзвін;
+- **gepa** (складати) → **gepakano** — те, що складають.
 
 Приклади:
 - **Urikano lena kee loko maa?** — Де туалет?
@@ -955,7 +964,8 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 - **vidi** (бачити) → **vidipin** — побачене;
 - **luma** (говорити) → **lumapin** — сказане;
 - **krek** (ламати) → **krekpin** — злам, уламок;
-- **tasa** (досягати) → **tasapin** — досягнення.
+- **tasa** (досягати) → **tasapin** — досягнення;
+- **gepa** (складати) → **gepapin** — складене ціле.
 
 **-kano** і **-pin** утворюють пару: **-kano** — те, на чому чи в чому роблять дію (розділ 11a), **-pin** — те, що з дії вийшло.
 
@@ -1158,13 +1168,13 @@ to, tute, tamo
 livo, pravo, livori, pravori
 
 ### Дієслова
-murr, vidi, luma, ka, ven, voli, iri, naro, stul, duba, meto, aau, lena, es, ima, treb, par, doke, hapo, uri, kosto, moga, krek, tai, sta, pango, pura, kura, sabi, tasa, bemm
+murr, vidi, luma, ka, ven, voli, iri, naro, stul, duba, meto, aau, lena, es, ima, treb, par, doke, hapo, uri, kosto, moga, krek, tai, sta, pango, pura, kura, sabi, tasa, bemm, gepa
 
 ### Стани й прикметники
 boma, bomela, ni bomela, vema, liri, rado, hou, balabala, prosto, juva, fuko, zdor, dubatai, uritai, stultai, vemasta, bomelasta, radosta
 
 ### Іменники
-lin, gova, naro, nato, grondo, sondo, vindo, stulka, stulkana, stulkano, dubakano, urikano, bemmkano, hare, minu, seku, aro, tempo, dau, voe, aau, lin grondo urra, bro, sro, paro, maro, pamaro, rafi, srafi, brafi, loko, nami, pangopin, tasapin, bomelapin, zdorpin, kura, sabi, bemm, varna
+lin, gova, naro, nato, grondo, sondo, vindo, stulka, stulkana, stulkano, dubakano, urikano, bemmkano, gepakano, hare, minu, seku, aro, tempo, dau, voe, aau, lin grondo urra, bro, sro, paro, maro, pamaro, rafi, srafi, brafi, loko, nami, pangopin, tasapin, bomelapin, zdorpin, gepapin, kura, sabi, bemm, varna
 
 ### Кількість і множина
 mava, mala, har, urra

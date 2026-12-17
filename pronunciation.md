@@ -159,6 +159,9 @@ a b d e f g h i j k l m n o p q r s t u v x z
 | **bemmkano** | беммкАно | [bɛmmˈkanɔ] |
 | **addo** | Аддо | [ˈaddɔ] |
 | **kadi** | кАді | [ˈkadi] |
+| **gepa** | ґЕпа | [ˈɡɛpa] |
+| **gepakano** | ґепакАно | [ɡɛpaˈkanɔ] |
+| **gepapin** | ґепапІн | [ɡɛpaˈpin] |
 | **balabala** | бАлабала | [ˈbalabala] |
 | **varna** | вАрна | [ˈʋarna] |
 
