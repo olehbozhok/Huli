@@ -214,6 +214,11 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 - **Mi ni stul jo** — Я вже не сиджу.
 - **Mi ni stul hai** — Я ще не сиджу.
 
+**addo** — «додатково, на додачу»: мовець додає ще щось до сказаного. Стоїть, як **jo** і **hai**, після слова, якого стосується:
+- **Mi lu luma addo** — Я скажу ще дещо на додачу.
+- **Mi voli addo ke tu iri su bro** — А ще хочу, щоб ти пішов з братом.
+- **Mi ima stulkano ja dubakano addo** — У мене є стілець, а на додачу ще й ліжко.
+
 ## 6. Заперечення
 - **ni** — заперечення. Заперечує слово, що стоїть одразу після нього: дієслово, прикметник або часову частку.
 - **ni + прикметник** — заперечення ознаки («не такий»), а не протилежність: **San naro ni bomela** — Він не радісний (але не обов'язково сумний: «сумно» — **naro sabi**, розділ 8).
@@ -1154,7 +1159,7 @@ sedau, zadau, predau, rakto, dakto, vekto, nokto, jo, hai
 nar, nad, pik, zak, ove, fro, thro, za, pre, ui, de, zai, su, tovo
 
 ### Частки
-ta, na, lu, ni, do, dodo, maa, voo, ja, bat, aba, kale, ke, beko, ake, kee, kilko, kela, kika, fa, bi
+ta, na, lu, ni, do, dodo, maa, voo, ja, bat, aba, kale, ke, beko, ake, kee, kilko, kela, kika, fa, bi, addo
 
 ## 15. Усталені фрази
 | Huli | Переклад |
