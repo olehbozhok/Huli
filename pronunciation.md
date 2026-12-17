@@ -166,6 +166,7 @@ a b d e f g h i j k l m n o p q r s t u v x z
 | **hubukano** | хубукАно | [xubuˈkanɔ] |
 | **blubu** | блУбу | [ˈblubu] |
 | **hizumu** | хізУму | [xiˈzumu] |
+| **bupo** | бУпо | [ˈbupɔ] |
 | **balabala** | бАлабала | [ˈbalabala] |
 | **varna** | вАрна | [ˈʋarna] |
 
