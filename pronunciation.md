@@ -162,6 +162,9 @@ a b d e f g h i j k l m n o p q r s t u v x z
 | **gepa** | ґЕпа | [ˈɡɛpa] |
 | **gepakano** | ґепакАно | [ɡɛpaˈkanɔ] |
 | **gepapin** | ґепапІн | [ɡɛpaˈpin] |
+| **hubu** | хУбу | [ˈxubu] |
+| **hubukano** | хубукАно | [xubuˈkanɔ] |
+| **blubu** | блУбу | [ˈblubu] |
 | **balabala** | бАлабала | [ˈbalabala] |
 | **varna** | вАрна | [ˈʋarna] |
 

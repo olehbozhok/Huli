@@ -383,6 +383,8 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 | **bemm** | дзвонити в дзвін; іменник — дзвін (звук) |
 | **tasa** | досягати (мети), дістатися (місця) |
 | **gepa** | складати: з'єднувати частини в ціле |
+| **hubu** | любити, кохати; іменник — любов |
+| **blubu** | плакати |
 
 **lena**, **es**, **ima**, **treb** — чотири окремі слова для різних ролей «бути» і «мати»:
 - місце — **lena**: **Mi lena tute** — Я тут; **Mi ta lena tamo** — Я був там; так само «є» в певному місці: **Voe lena tute maa?** — Тут є вода?, **Voe ni lena tute** — Тут немає води;
@@ -492,6 +494,15 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 - **Mi gepa stulkano** — Я складаю стілець.
 - **gepakano** (розділ 11a) — те, що складають, ціле в процесі складання: **Mi vidi gepakano de bro** — Я бачу те, що складає брат.
 - **gepapin** (розділ 11f) — складене ціле, результат складання: **Gepapin es boma** — Складене вийшло добре.
+
+**hubu** — любити, кохати, і іменник «любов». Значення визначає позиція, як у **kura** і **sabi**. Одне слово на любов до людей і живого, до місць і справ:
+- дієслово: **Mi hubu maro** — Я люблю маму;
+- іменник: **Hubu de pamaro es mava boma** — Любов батьків дуже хороша.
+- **hubukano** (розділ 11a) — те, що люблять: лише речі, місця, справи, не людина. **To es mi hubukano** — Це те, що я люблю (моє улюблене); **Voe es hubukano de bro** — Вода — те, що любить брат.
+
+**blubu** — плакати, будь-який плач, і тихий, і гучний. «Ревіти» — **mava blubu**:
+- **Bro blubu** — Брат плаче.
+- **Mi ta mava blubu** — Я дуже плакав.
 
 **luma** і **ka**:
 - **Mi luma** — Я говорю (можна й наодинці).
@@ -787,6 +798,7 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 | **urikano** | туалет (те, у що ходять у туалет) |
 | **bemmkano** | дзвін (те, у що дзвонять) |
 | **gepakano** | те, що складають, ціле в процесі складання |
+| **hubukano** | те, що люблять (речі, місця, справи) |
 | **hare** | година |
 | **minu** | хвилина |
 | **seku** | секунда |
@@ -818,6 +830,7 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 | **kura** | життя (розділ 8) |
 | **sabi** | сум (розділ 8) |
 | **bemm** | дзвін — звук (розділ 8) |
+| **hubu** | любов (розділ 8) |
 | **varna** | колір |
 
 - **San es mi paro** — Він мій папа.
@@ -903,7 +916,8 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 - **duba** (лежати) → **dubakano** — ліжко;
 - **uri** (ходити в туалет) → **urikano** — туалет;
 - **bemm** (дзвонити в дзвін) → **bemmkano** — дзвін;
-- **gepa** (складати) → **gepakano** — те, що складають.
+- **gepa** (складати) → **gepakano** — те, що складають;
+- **hubu** (любити) → **hubukano** — те, що люблять.
 
 Приклади:
 - **Urikano lena kee loko maa?** — Де туалет?
@@ -1168,13 +1182,13 @@ to, tute, tamo
 livo, pravo, livori, pravori
 
 ### Дієслова
-murr, vidi, luma, ka, ven, voli, iri, naro, stul, duba, meto, aau, lena, es, ima, treb, par, doke, hapo, uri, kosto, moga, krek, tai, sta, pango, pura, kura, sabi, tasa, bemm, gepa
+murr, vidi, luma, ka, ven, voli, iri, naro, stul, duba, meto, aau, lena, es, ima, treb, par, doke, hapo, uri, kosto, moga, krek, tai, sta, pango, pura, kura, sabi, tasa, bemm, gepa, hubu, blubu
 
 ### Стани й прикметники
 boma, bomela, ni bomela, vema, liri, rado, hou, balabala, prosto, juva, fuko, zdor, dubatai, uritai, stultai, vemasta, bomelasta, radosta
 
 ### Іменники
-lin, gova, naro, nato, grondo, sondo, vindo, stulka, stulkana, stulkano, dubakano, urikano, bemmkano, gepakano, hare, minu, seku, aro, tempo, dau, voe, aau, lin grondo urra, bro, sro, paro, maro, pamaro, rafi, srafi, brafi, loko, nami, pangopin, tasapin, bomelapin, zdorpin, gepapin, kura, sabi, bemm, varna
+lin, gova, naro, nato, grondo, sondo, vindo, stulka, stulkana, stulkano, dubakano, urikano, bemmkano, gepakano, hubukano, hare, minu, seku, aro, tempo, dau, voe, aau, lin grondo urra, bro, sro, paro, maro, pamaro, rafi, srafi, brafi, loko, nami, pangopin, tasapin, bomelapin, zdorpin, gepapin, kura, sabi, bemm, hubu, varna
 
 ### Кількість і множина
 mava, mala, har, urra
