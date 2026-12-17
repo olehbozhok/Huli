@@ -386,6 +386,7 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 | **hubu** | любити, кохати; іменник — любов |
 | **blubu** | плакати |
 | **hizumu** | опускатися (вниз; переносно — занепадати) |
+| **gadu** | рости |
 
 **lena**, **es**, **ima**, **treb** — чотири окремі слова для різних ролей «бути» і «мати»:
 - місце — **lena**: **Mi lena tute** — Я тут; **Mi ta lena tamo** — Я був там; так само «є» в певному місці: **Voe lena tute maa?** — Тут є вода?, **Voe ni lena tute** — Тут немає води;
@@ -508,6 +509,10 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 **hizumu** — опускатися: прямо — рухатися вниз, занурюватися; переносно — занепадати:
 - **Sondo hizumu vekto** — Увечері сонце опускається (сідає).
 - **San ta hizumu** — Він опустився (занепав).
+
+**gadu** — рости, збільшуватися: про живе (людина, рослина), частини тіла (нігті, волосся) і переносно (місто, сила):
+- **Bro gadu** — Брат росте.
+- **Grondo gadu** — Місто росте.
 
 **luma** і **ka**:
 - **Mi luma** — Я говорю (можна й наодинці).
@@ -1188,7 +1193,7 @@ to, tute, tamo
 livo, pravo, livori, pravori
 
 ### Дієслова
-murr, vidi, luma, ka, ven, voli, iri, naro, stul, duba, meto, aau, lena, es, ima, treb, par, doke, hapo, uri, kosto, moga, krek, tai, sta, pango, pura, kura, sabi, tasa, bemm, gepa, hubu, blubu, hizumu
+murr, vidi, luma, ka, ven, voli, iri, naro, stul, duba, meto, aau, lena, es, ima, treb, par, doke, hapo, uri, kosto, moga, krek, tai, sta, pango, pura, kura, sabi, tasa, bemm, gepa, hubu, blubu, hizumu, gadu
 
 ### Стани й прикметники
 boma, bomela, ni bomela, vema, liri, rado, hou, balabala, prosto, juva, fuko, zdor, dubatai, uritai, stultai, vemasta, bomelasta, radosta
