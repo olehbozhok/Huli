@@ -153,6 +153,7 @@ a b d e f g h i j k l m n o p q r s t u v x z
 | **tasapin** | тасапІн | [tasaˈpin] |
 | **prosto** | прОсто | [ˈprɔstɔ] |
 | **juva** | Юва | [ˈjuʋa] |
+| **fuko** | фУко | [ˈfukɔ] |
 | **tempo** | тЕмпо | [ˈtɛmpɔ] |
 | **bemmkano** | беммкАно | [bɛmmˈkanɔ] |
 | **addo** | Аддо | [ˈaddɔ] |
