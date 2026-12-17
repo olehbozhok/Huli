@@ -201,6 +201,11 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 - **Mi lu iri zadau** — Я піду завтра.
 - **Mi lu iri za du hare** — Я піду через дві години.
 
+**kadi** — «іноді». Стоїть, як слова часу, після дієслова та його додатків. Часова частка звичайна: **na** — те, що повторюється, **ta** — минуле:
+- **Mi na iri tamo kadi** — Я іноді ходжу туди.
+- **Mi ta naro vema kadi** — Я іноді бував утомлений.
+- **Bro na ka su mi kadi** — Брат іноді балакає зі мною.
+
 **jo** — «вже», **hai** — «ще / досі». Вони стоять після слова, якого стосуються, і акцентують саме його:
 - **Mi iri jo** — Я вже йду.
 - **Mi stul hai** — Я ще сиджу.
@@ -1153,7 +1158,7 @@ piu, piupiu, anpiu, anpiupiu
 nul, unu, du, tri, kvar, kvin, ses, sep, ok, nau, dek, tsent, mil, unua, dua, tria, kvara, deka
 
 ### Час
-sedau, zadau, predau, rakto, dakto, vekto, nokto, jo, hai
+sedau, zadau, predau, rakto, dakto, vekto, nokto, jo, hai, kadi
 
 ### Прийменники
 nar, nad, pik, zak, ove, fro, thro, za, pre, ui, de, zai, su, tovo

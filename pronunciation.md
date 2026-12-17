@@ -156,6 +156,7 @@ a b d e f g h i j k l m n o p q r s t u v x z
 | **tempo** | тЕмпо | [ˈtɛmpɔ] |
 | **bemmkano** | беммкАно | [bɛmmˈkanɔ] |
 | **addo** | Аддо | [ˈaddɔ] |
+| **kadi** | кАді | [ˈkadi] |
 | **balabala** | бАлабала | [ˈbalabala] |
 | **varna** | вАрна | [ˈʋarna] |
 
