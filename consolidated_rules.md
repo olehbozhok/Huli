@@ -393,6 +393,7 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 | **konomo** | вживати (їсти й пити) |
 | **tsuku** | творити, виготовляти |
 | **pote** | втрачати |
+| **saka** | жартувати; іменник — жартування |
 
 **lena**, **es**, **ima**, **treb** — чотири окремі слова для різних ролей «бути» і «мати»:
 - місце — **lena**: **Mi lena tute** — Я тут; **Mi ta lena tamo** — Я був там; так само «є» в певному місці: **Voe lena tute maa?** — Тут є вода?, **Voe ni lena tute** — Тут немає води;
@@ -538,6 +539,11 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 **pote** — втрачати: перестати мати щось — річ, пам'ять, час, людину. «Програвати» (у грі, змаганні) цим словом не передають:
 - **Mi ta pote stulkano** — Я загубив стілець.
 - **San ta pote rafi** — Він утратив друга.
+
+**saka** — жартувати. На місці іменника — жартування, сама дія; конкретний жарт — **sakapin** (розділ 11f):
+- **Bro saka** — Брат жартує.
+- **Mi ni saka** — Я не жартую.
+- **Sakapin de bro es boma** — Жарт брата хороший.
 
 **luma** і **ka**:
 - **Mi luma** — Я говорю (можна й наодинці).
@@ -867,10 +873,12 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 | **bomelapin** | радість (розділ 11f) |
 | **zdorpin** | здоров'я (розділ 11f) |
 | **gepapin** | складене ціле (розділ 11f) |
+| **sakapin** | жарт (розділ 11f) |
 | **kura** | життя (розділ 8) |
 | **sabi** | сум (розділ 8) |
 | **bemm** | дзвін — звук (розділ 8) |
 | **hubu** | любов (розділ 8) |
+| **saka** | жартування (розділ 8) |
 | **varna** | колір |
 
 - **San es mi paro** — Він мій папа.
@@ -1019,7 +1027,8 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 - **luma** (говорити) → **lumapin** — сказане;
 - **krek** (ламати) → **krekpin** — злам, уламок;
 - **tasa** (досягати) → **tasapin** — досягнення;
-- **gepa** (складати) → **gepapin** — складене ціле.
+- **gepa** (складати) → **gepapin** — складене ціле;
+- **saka** (жартувати) → **sakapin** — жарт.
 
 **-kano** і **-pin** утворюють пару: **-kano** — те, на чому чи в чому роблять дію (розділ 11a), **-pin** — те, що з дії вийшло.
 
@@ -1222,13 +1231,13 @@ to, tute, tamo
 livo, pravo, livori, pravori
 
 ### Дієслова
-murr, vidi, luma, ka, ven, voli, iri, naro, stul, duba, meto, aau, lena, es, ima, treb, par, doke, hapo, uri, kosto, moga, krek, tai, sta, pango, pura, kura, sabi, tasa, bemm, gepa, hubu, blubu, hizumu, gadu, zahu, komo, nomo, konomo, tsuku, pote
+murr, vidi, luma, ka, ven, voli, iri, naro, stul, duba, meto, aau, lena, es, ima, treb, par, doke, hapo, uri, kosto, moga, krek, tai, sta, pango, pura, kura, sabi, tasa, bemm, gepa, hubu, blubu, hizumu, gadu, zahu, komo, nomo, konomo, tsuku, pote, saka
 
 ### Стани й прикметники
 boma, bomela, ni bomela, vema, liri, rado, hou, balabala, prosto, juva, fuko, zdor, dubatai, uritai, stultai, vemasta, bomelasta, radosta
 
 ### Іменники
-lin, gova, naro, nato, grondo, sondo, vindo, stulka, stulkana, stulkano, dubakano, urikano, bemmkano, gepakano, hubukano, hare, minu, seku, aro, tempo, dau, voe, bupo, tsume, kalsi, kisu, sosen, aau, lin grondo urra, bro, sro, paro, maro, pamaro, rafi, srafi, brafi, loko, nami, pangopin, tasapin, bomelapin, zdorpin, gepapin, kura, sabi, bemm, hubu, varna
+lin, gova, naro, nato, grondo, sondo, vindo, stulka, stulkana, stulkano, dubakano, urikano, bemmkano, gepakano, hubukano, hare, minu, seku, aro, tempo, dau, voe, bupo, tsume, kalsi, kisu, sosen, aau, lin grondo urra, bro, sro, paro, maro, pamaro, rafi, srafi, brafi, loko, nami, pangopin, tasapin, bomelapin, zdorpin, gepapin, sakapin, kura, sabi, bemm, hubu, saka, varna
 
 ### Кількість і множина
 mava, mala, har, urra
