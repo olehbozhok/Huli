@@ -173,6 +173,7 @@ a b d e f g h i j k l m n o p q r s t u v x z
 | **nomo** | нОмо | [ˈnɔmɔ] |
 | **konomo** | конОмо | [kɔˈnɔmɔ] |
 | **tsume** | цУме | [ˈtsumɛ] |
+| **kalsi** | кАлсі | [ˈkalsi] |
 | **balabala** | бАлабала | [ˈbalabala] |
 | **varna** | вАрна | [ˈʋarna] |
 

@@ -837,6 +837,7 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 | **voe** | вода |
 | **bupo** | буйок (плавучий знак на воді) |
 | **tsume** | ніготь |
+| **kalsi** | кальцій |
 | **nami** | ім'я |
 | **aau** | біль |
 | **lin grondo urra** | країна |
@@ -1215,7 +1216,7 @@ murr, vidi, luma, ka, ven, voli, iri, naro, stul, duba, meto, aau, lena, es, ima
 boma, bomela, ni bomela, vema, liri, rado, hou, balabala, prosto, juva, fuko, zdor, dubatai, uritai, stultai, vemasta, bomelasta, radosta
 
 ### Іменники
-lin, gova, naro, nato, grondo, sondo, vindo, stulka, stulkana, stulkano, dubakano, urikano, bemmkano, gepakano, hubukano, hare, minu, seku, aro, tempo, dau, voe, bupo, tsume, aau, lin grondo urra, bro, sro, paro, maro, pamaro, rafi, srafi, brafi, loko, nami, pangopin, tasapin, bomelapin, zdorpin, gepapin, kura, sabi, bemm, hubu, varna
+lin, gova, naro, nato, grondo, sondo, vindo, stulka, stulkana, stulkano, dubakano, urikano, bemmkano, gepakano, hubukano, hare, minu, seku, aro, tempo, dau, voe, bupo, tsume, kalsi, aau, lin grondo urra, bro, sro, paro, maro, pamaro, rafi, srafi, brafi, loko, nami, pangopin, tasapin, bomelapin, zdorpin, gepapin, kura, sabi, bemm, hubu, varna
 
 ### Кількість і множина
 mava, mala, har, urra
