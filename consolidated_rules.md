@@ -391,6 +391,7 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 | **komo** | їсти |
 | **nomo** | пити |
 | **konomo** | вживати (їсти й пити) |
+| **tsuku** | творити, виготовляти |
 
 **lena**, **es**, **ima**, **treb** — чотири окремі слова для різних ролей «бути» і «мати»:
 - місце — **lena**: **Mi lena tute** — Я тут; **Mi ta lena tamo** — Я був там; так само «є» в певному місці: **Voe lena tute maa?** — Тут є вода?, **Voe ni lena tute** — Тут немає води;
@@ -528,6 +529,10 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 
 **konomo** — вживати: їсти й пити, ковтати ліки. Утворене з **ko**(mo) + **nomo**:
 - **Mi na konomo voe rakto** — Я щоранку вживаю воду.
+
+**tsuku** — творити, виготовляти: робити так, щоб з'явилося щось, чого раніше не було (річ, твір, ідею). Новизну за потреби позначають окремо. Для «робити» (виконувати будь-яку дію) це слово не вживають:
+- **Mi tsuku stulkano** — Я роблю (виготовляю) стілець.
+- **San tsuku ho hou** — Він творить щось нове.
 
 **luma** і **ka**:
 - **Mi luma** — Я говорю (можна й наодинці).
@@ -1210,7 +1215,7 @@ to, tute, tamo
 livo, pravo, livori, pravori
 
 ### Дієслова
-murr, vidi, luma, ka, ven, voli, iri, naro, stul, duba, meto, aau, lena, es, ima, treb, par, doke, hapo, uri, kosto, moga, krek, tai, sta, pango, pura, kura, sabi, tasa, bemm, gepa, hubu, blubu, hizumu, gadu, zahu, komo, nomo, konomo
+murr, vidi, luma, ka, ven, voli, iri, naro, stul, duba, meto, aau, lena, es, ima, treb, par, doke, hapo, uri, kosto, moga, krek, tai, sta, pango, pura, kura, sabi, tasa, bemm, gepa, hubu, blubu, hizumu, gadu, zahu, komo, nomo, konomo, tsuku
 
 ### Стани й прикметники
 boma, bomela, ni bomela, vema, liri, rado, hou, balabala, prosto, juva, fuko, zdor, dubatai, uritai, stultai, vemasta, bomelasta, radosta
