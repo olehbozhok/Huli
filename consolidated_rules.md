@@ -394,6 +394,7 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 | **tsuku** | творити, виготовляти |
 | **pote** | втрачати |
 | **saka** | жартувати; іменник — жартування |
+| **mnemo** | пам'ятати; іменник — пам'ять |
 
 **lena**, **es**, **ima**, **treb** — чотири окремі слова для різних ролей «бути» і «мати»:
 - місце — **lena**: **Mi lena tute** — Я тут; **Mi ta lena tamo** — Я був там; так само «є» в певному місці: **Voe lena tute maa?** — Тут є вода?, **Voe ni lena tute** — Тут немає води;
@@ -544,6 +545,11 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 - **Bro saka** — Брат жартує.
 - **Mi ni saka** — Я не жартую.
 - **Sakapin de bro es boma** — Жарт брата хороший.
+
+**mnemo** — пам'ятати. На місці іменника — пам'ять: і сама здатність, і те, що в ній зберігається. «Згадувати» (знову викликати в пам'яті) цим словом не передають:
+- **Mi mnemo tu** — Я пам'ятаю тебе.
+- **Mi mnemo nami de bro** — Я пам'ятаю ім'я брата.
+- **Bro ima mnemo boma** — У брата хороша пам'ять.
 
 **luma** і **ka**:
 - **Mi luma** — Я говорю (можна й наодинці).
@@ -879,6 +885,7 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 | **bemm** | дзвін — звук (розділ 8) |
 | **hubu** | любов (розділ 8) |
 | **saka** | жартування (розділ 8) |
+| **mnemo** | пам'ять (розділ 8) |
 | **varna** | колір |
 
 - **San es mi paro** — Він мій папа.
@@ -1231,13 +1238,13 @@ to, tute, tamo
 livo, pravo, livori, pravori
 
 ### Дієслова
-murr, vidi, luma, ka, ven, voli, iri, naro, stul, duba, meto, aau, lena, es, ima, treb, par, doke, hapo, uri, kosto, moga, krek, tai, sta, pango, pura, kura, sabi, tasa, bemm, gepa, hubu, blubu, hizumu, gadu, zahu, komo, nomo, konomo, tsuku, pote, saka
+murr, vidi, luma, ka, ven, voli, iri, naro, stul, duba, meto, aau, lena, es, ima, treb, par, doke, hapo, uri, kosto, moga, krek, tai, sta, pango, pura, kura, sabi, tasa, bemm, gepa, hubu, blubu, hizumu, gadu, zahu, komo, nomo, konomo, tsuku, pote, saka, mnemo
 
 ### Стани й прикметники
 boma, bomela, ni bomela, vema, liri, rado, hou, balabala, prosto, juva, fuko, zdor, dubatai, uritai, stultai, vemasta, bomelasta, radosta
 
 ### Іменники
-lin, gova, naro, nato, grondo, sondo, vindo, stulka, stulkana, stulkano, dubakano, urikano, bemmkano, gepakano, hubukano, hare, minu, seku, aro, tempo, dau, voe, bupo, tsume, kalsi, kisu, sosen, aau, lin grondo urra, bro, sro, paro, maro, pamaro, rafi, srafi, brafi, loko, nami, pangopin, tasapin, bomelapin, zdorpin, gepapin, sakapin, kura, sabi, bemm, hubu, saka, varna
+lin, gova, naro, nato, grondo, sondo, vindo, stulka, stulkana, stulkano, dubakano, urikano, bemmkano, gepakano, hubukano, hare, minu, seku, aro, tempo, dau, voe, bupo, tsume, kalsi, kisu, sosen, aau, lin grondo urra, bro, sro, paro, maro, pamaro, rafi, srafi, brafi, loko, nami, pangopin, tasapin, bomelapin, zdorpin, gepapin, sakapin, kura, sabi, bemm, hubu, saka, mnemo, varna
 
 ### Кількість і множина
 mava, mala, har, urra
