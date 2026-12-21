@@ -1,3 +1,5 @@
 raw_ideas.txt
 tmp
 .vscode
+__pycache__
+_site/

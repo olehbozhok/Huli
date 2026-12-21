@@ -3,7 +3,8 @@ r"""Format the Huli Markdown files.
 Markdown joins two adjacent non-empty text lines into one paragraph.
 The script ends the first of them with `\` (a rendered line break)
 and strips trailing spaces that may have served as a break.
-Headings, lists, tables, quotes and code blocks are left untouched.
+Headings, lists, tables, quotes, code blocks and HTML comment lines
+(such as the markers of generated blocks) are left untouched.
 
 Usage:
     python format_md.py            # format the files listed in FILES
@@ -19,7 +20,7 @@ ROOT = Path(__file__).resolve().parent
 FILES = ["consolidated_rules.md", "pronunciation.md", "to_translate.md"]
 
 BREAK = "\\"
-BLOCK = re.compile(r"^\s*(#|[-*+] |\d+\. |\||>|```)")
+BLOCK = re.compile(r"^\s*(#|[-*+] |\d+\. |\||>|```|<!--)")
 
 
 def is_text(line: str) -> bool:

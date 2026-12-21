@@ -1,0 +1,63 @@
+# Publishes the dictionary page to GitHub Pages from main, after the checks of
+# check.yml pass. A broken dictionary never reaches the site: the last good
+# version stays published.
+name: pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+# One publication at a time; a queued one waits instead of cancelling the
+# one that is deploying.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  check:
+    uses: ./.github/workflows/check.yml
+    permissions:
+      contents: read
+
+  build:
+    needs: check
+    runs-on: ubuntu-slim
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: read # configure-pages reads the site settings
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - id: pages
+        uses: actions/configure-pages@v6
+
+      # GITHUB_SHA, GITHUB_REPOSITORY and GITHUB_SERVER_URL name the commit
+      # the page links to.
+      # python3 is the one preinstalled on ubuntu-slim (3.12); the build needs
+      # only the standard library.
+      - name: Build
+        run: python3 huli.py build --out _site
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-slim
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types sections">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Словник мови Huli: переклад, наголос, вимова, розділи довідника й речення.">
+<meta name="color-scheme" content="light dark">
+<title>Huli — словник</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<header class="top">
+  <form id="search" class="search" role="search" action="">
+    <a class="brand" href="#" lang="art-x-huli">Huli</a>
+    <label class="visually-hidden" for="q">Слово Huli або українською</label>
+    <input id="q" name="q" type="search" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search" placeholder="Слово Huli або українською">
+  </form>
+</header>
+<main>
+  <p id="status" class="status" aria-live="polite"></p>
+  <div id="content">
+    <noscript><p class="notice">Для пошуку в словнику потрібен JavaScript. Увімкніть його в браузері.</p></noscript>
+  </div>
+</main>
+<footer class="bottom">
+  <p id="revision"></p>
+</footer>
+</body>
+</html>

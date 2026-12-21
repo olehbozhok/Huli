@@ -1,21 +1,97 @@
 #!/bin/sh
-# Format Markdown files with format_md.py and add the fixed files to the commit.
+# Before every commit:
+# - if the commit touches the dictionary or a reference file with generated blocks:
+#   refuse unstaged edits in them, normalize dictionary.tsv, regenerate the blocks;
+# - format the Markdown files with format_md.py;
+# - stop the commit if `huli.py check` finds errors;
+# - add the files the hook changed to the commit.
+# Unstaged edits in the files it may re-stage stop the commit.
+# POSIX sh: Git for Windows runs it with its own sh.
 
+DATA_FILES="dictionary.tsv consolidated_rules.md pronunciation.md"
+
+say() {
+    echo "pre-commit: $*" >&2
+}
+
+fail() {
+    say "$*"
+    say "commit stopped"
+    exit 1
+}
+
+ROOT=$(git rev-parse --show-toplevel) || exit 1
+cd "$ROOT" || exit 1
+
+PY=
 for py in python3 python; do
     if "$py" -c "" >/dev/null 2>&1; then
         PY=$py
         break
     fi
 done
-if [ -z "$PY" ]; then
-    echo "pre-commit: Python not found, skipping format_md.py" >&2
-    exit 0
+
+# shellcheck disable=SC2086  # DATA_FILES is a list of plain file names
+DATA_STAGED=$(git diff --cached --name-only -- $DATA_FILES)
+
+# The hook re-stages the files it formats or generates, so it must not meet
+# edits the author did not stage: in the staged .md files and, for a
+# dictionary commit, in all of DATA_FILES. Lists hold one file name per line.
+NL='
+'
+STAGED_MD=$(git -c core.quotePath=false diff --cached --name-only --diff-filter=ACM -- '*.md')
+GUARDED=$STAGED_MD
+if [ -n "$DATA_STAGED" ]; then
+    for f in $DATA_FILES; do
+        GUARDED="$GUARDED$NL$f"
+    done
+fi
+UNSTAGED=
+while IFS= read -r f; do
+    if [ -n "$f" ] && ! git diff --quiet -- "$f"; then
+        UNSTAGED="$UNSTAGED $f"
+    fi
+done <<EOF
+$GUARDED
+EOF
+if [ -n "$UNSTAGED" ]; then
+    say "unstaged changes in:$UNSTAGED"
+    fail "stage or stash them (git stash -k)"
 fi
 
-ROOT=$(git rev-parse --show-toplevel)
-"$PY" "$ROOT/format_md.py" || exit 1
+if [ -z "$DATA_STAGED" ]; then
+    # Same as before the dictionary existed: only format the Markdown files.
+    if [ -z "$PY" ]; then
+        say "Python not found, skipping format_md.py"
+        exit 0
+    fi
+else
+    [ -n "$PY" ] || fail "Python not found; it is needed to normalize dictionary.tsv"
+    if ! "$PY" -c "import sys; sys.exit(sys.version_info < (3, 11))"; then
+        version=$("$PY" -c "import sys; print('%d.%d' % sys.version_info[:2])")
+        fail "$PY is Python $version; huli.py needs Python 3.11 or newer"
+    fi
 
-# Re-stage only the .md files that were already staged.
-git diff --cached --name-only --diff-filter=ACM -- '*.md' | while IFS= read -r f; do
-    git add -- "$f"
-done
+    "$PY" huli.py normalize || fail "dictionary.tsv has errors (see above)"
+    "$PY" huli.py generate || fail "the generated blocks were not updated (see above)"
+fi
+
+"$PY" format_md.py || exit 1
+
+if [ -n "$DATA_STAGED" ]; then
+    # Check the working tree before staging anything: a blocked commit leaves the index as it was.
+    "$PY" huli.py check --no-todo || fail "fix the errors above"
+    # These files had no unstaged edits, so every change in them is the hook's own.
+    for f in $DATA_FILES; do
+        if ! git diff --quiet -- "$f"; then
+            git add -- "$f"
+        fi
+    done
+fi
+
+# Re-stage the staged .md files: they had no unstaged edits, so only formatting is added.
+while IFS= read -r f; do
+    [ -z "$f" ] || git add -- "$f"
+done <<EOF
+$STAGED_MD
+EOF

@@ -1,0 +1,65 @@
+# Checks of the dictionary, its tools and the page, on every push and pull
+# request; pages.yml runs the same checks before it publishes.
+name: check
+
+on:
+  push:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+# A newer push to the same ref cancels a check still running. In a called
+# workflow the github context is the caller's (event_name is `push`, never
+# `workflow_call`), but github.workflow is the caller's name: so when
+# pages.yml calls this, the group is its own and nothing is cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.workflow == 'check' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - uses: astral-sh/setup-uv@v10.4.2 # no moving major tag: pinned to the release
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Dictionary
+        run: python huli.py check --no-todo
+
+      - name: Generated blocks
+        run: python huli.py generate --check
+
+      - name: Markdown line breaks
+        run: python format_md.py --check
+
+      - name: Python tests
+        run: python -m unittest
+
+      - name: Ruff
+        run: uvx ruff check .
+
+      - name: Ruff format
+        run: uvx ruff format --check .
+
+      - name: Mypy
+        run: uvx mypy
+
+      - name: JS tests
+        run: node --test "tests/js/*.test.mjs"
+
+      - name: JS types
+        run: npx -y -p typescript@7 tsc --noEmit -p site/jsconfig.json
