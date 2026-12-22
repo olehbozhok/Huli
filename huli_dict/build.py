@@ -2,13 +2,13 @@
 
 `build_data` turns the dictionary rows and the texts of consolidated_rules.md
 and pronunciation.md into the object written to data.json; `build_sections`
-gives the HTML of the sections of both files for sections.json. The layout is described in
-tmp/dictionary-site/design-page.md («data.json»).
+gives the HTML of the sections of both files for sections.json. The layout is
+described in docs/page.md («data.json»).
 """
 
 import json
 import re
-from collections.abc import Collection, Iterable, Mapping, Sequence
+from collections.abc import Collection, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, replace
 from typing import TypedDict
 
@@ -36,7 +36,8 @@ from .normalize import document_order, theme_order
 from .phonetics import ipa, phrase_ipa, reading, syllable_count
 
 Run = dict[str, str]
-"""A piece of a meaning: `{"t": text}` or `{"w": form}` for a Huli word with a card."""
+"""A piece of a meaning or a note: `{"t": text}`, or `{"w": word}` for a Huli word with a
+card, as it is shown; the key of the card is the word in lowercase."""
 
 EXAMPLE = "example"
 PHRASE = "phrase"
@@ -66,6 +67,7 @@ Word = TypedDict(
     "Word",
     {
         "form": str,
+        "spelling": str,
         "stress": str | None,
         "reading": str | None,
         "ipa": str | None,
@@ -74,6 +76,9 @@ Word = TypedDict(
     },
 )
 """All meanings of one form with its pronunciation.
+
+`form` is the lowercase key of the card, `spelling` the form as the dictionary
+writes it (`Hou Aro`).
 
 `from` lists the formula parts; it is None for a word not derived by a rule,
 whose `from` in the dictionary is the form itself, so that the page never
@@ -107,14 +112,14 @@ class Theme(TypedDict):
 
 
 class SectionInfo(TypedDict):
-    """A `##` section: id, plain title, 1-based line of the heading in its file.
+    """A `##` section: id, plain title, the anchor of its heading on GitHub.
 
     `file` is a key of config.SECTION_FILES (`rules`, `pronunciation`).
     """
 
     id: str
     title: str
-    line: int
+    anchor: str
     file: str
 
 
@@ -172,7 +177,7 @@ def build_data(
         "themes": themes(entries),
         "unthemed": unthemed(entries),
         "sections": section_infos(docs),
-        "sentences": sentences(doc),
+        "sentences": sentences(doc, forms),
         "mentions": mentions(docs, forms),
     }
 
@@ -206,7 +211,7 @@ _NUMBERED = re.compile(r"\d[0-9A-Za-z]*")
 def section_infos(docs: Iterable["Reference"]) -> list[SectionInfo]:
     """The sections of the references in order, each with the file it is in."""
     found: list[SectionInfo] = [
-        {"id": s.id, "title": s.title, "line": s.line, "file": doc.kind}
+        {"id": s.id, "title": s.title, "anchor": s.anchor, "file": doc.kind}
         for doc in docs
         for s in doc.sections
     ]
@@ -230,10 +235,10 @@ def to_json(value: object) -> str:
 def revision_and_source(env: Mapping[str, str]) -> tuple[str, str]:
     """Revision shown on the page and the URL prefix of the reference files.
 
-    In GitHub Actions (GITHUB_SHA, GITHUB_REPOSITORY) the source is the built
-    commit, so that line numbers match; locally it is the main branch of
-    config.REPOSITORY_URL and the revision is `local`. Raises ValueError for a
-    source that is not https://: the page links to it.
+    The source is the branch config.SOURCE_BRANCH of the repository:
+    GITHUB_REPOSITORY in GitHub Actions, config.REPOSITORY_URL locally. The
+    revision is the built commit (GITHUB_SHA) or `local`. Raises ValueError for
+    a source that is not https://: the page links to it.
     """
     sha = env.get("GITHUB_SHA", "").strip()
     repository = env.get("GITHUB_REPOSITORY", "").strip()
@@ -241,22 +246,25 @@ def revision_and_source(env: Mapping[str, str]) -> tuple[str, str]:
     base = f"{server}/{repository}" if repository else config.REPOSITORY_URL
     if not base.startswith("https://"):
         raise ValueError(f"the source {base} is not an https:// address")
-    if sha:
-        return sha[:7], f"{base}/blob/{sha}/"
-    return "local", f"{base}/blob/{config.SOURCE_BRANCH}/"
+    return sha[:7] or "local", f"{base}/blob/{config.SOURCE_BRANCH}/"
 
 
-def linkable_forms(entries: Iterable[Entry]) -> frozenset[str]:
-    """Forms that have a card on the page: dictionary forms and known suffixes."""
-    return frozenset(e.form for e in entries) | frozenset(config.KNOWN_SUFFIXES)
+def linkable_forms(entries: Iterable[Entry]) -> dict[str, str]:
+    """Forms that have a card on the page, dictionary forms and known suffixes, with their spelling.
+
+    The spelling is that of the form's first row in document order (`hou aro`: `Hou Aro`).
+    """
+    forms = {suffix: suffix for suffix in config.KNOWN_SUFFIXES}
+    return forms | {e.form: e.huli for e in reversed(document_order(entries))}
 
 
 # --- Words ---
 
 
-def words(entries: Sequence[Entry], forms: Collection[str]) -> list[Word]:
+def words(entries: Sequence[Entry], forms: Mapping[str, str]) -> list[Word]:
     """One record per form, in document order of its first row; meanings in document order.
 
+    `forms` are the forms with a card (`linkable_forms`).
     Document order: place in PLACES order, then `n` (normalize.document_order).
     """
     groups: dict[str, list[Entry]] = {}
@@ -270,6 +278,7 @@ def words(entries: Sequence[Entry], forms: Collection[str]) -> list[Word]:
         result.append(
             {
                 "form": form,
+                "spelling": forms[form],
                 "stress": stress,
                 "reading": read,
                 "ipa": transcription,
@@ -314,7 +323,7 @@ def _parts(derivation: str) -> list[str] | None:
         return None
 
 
-def meaning(entry: Entry, forms: Collection[str]) -> Meaning:
+def meaning(entry: Entry, forms: Mapping[str, str]) -> Meaning:
     """One meaning of a form: the text as runs, the short meaning, where it is described."""
     return {
         "uk": runs(entry.uk, forms),
@@ -329,13 +338,17 @@ def meaning(entry: Entry, forms: Collection[str]) -> Meaning:
     }
 
 
-def runs(text: str, forms: Collection[str]) -> list[Run]:
-    """A meaning as text and word runs: `**x**` is a word run if x has a card, else text."""
+def runs(text: str, forms: Mapping[str, str]) -> list[Run]:
+    """Text as text and word runs: `**x**` is a word run if x has a card, else text.
+
+    A name keeps its dictionary spelling (`**hou aro**` -> `Hou Aro`); another
+    word stays as it is written here (`**Mi**` at the start of a sentence).
+    """
     result: list[Run] = []
     for token in inline_tokens(text):
         key = form_key(token.text)
         if token.kind == BOLD and key in forms:
-            result.append({"w": key})
+            result.append({"w": forms[key] if forms[key] != key else token.text})
         elif result and "t" in result[-1]:
             result[-1] = {"t": result[-1]["t"] + plain_token(token)}
         else:
@@ -343,34 +356,43 @@ def runs(text: str, forms: Collection[str]) -> list[Run]:
     return result
 
 
-_SHORT_ENDS = (";", " (", " — ")
+_SHORT_ENDS = (";", ": ", " (", " / ", " — ")
 _ELLIPSIS = "…"
+_WORD_END = re.compile(r"\w{3}\W* $")
+_PAIRS = {"«": "»", "(": ")"}
 
 
 def short_meaning(text: str) -> str:
-    """The meaning for the glosser: up to the first `;`, ` (` or ` — `, without markup.
+    """The meaning for the glosser: up to the first of _SHORT_ENDS, without markup.
 
-    A meaning that is one «quoted» phrase loses its quotes. A text longer
-    than config.SHORT_MEANING_LENGTH is cut after a whole word and ends
-    with «…». A meaning that starts with one of the ends is kept whole.
+    An end inside «quotes» or parentheses does not count, nor one at the very
+    start. A meaning that is one «quoted» phrase loses its quotes. A text longer
+    than config.SHORT_MEANING_LENGTH is cut after a whole word of three letters
+    or more (not a preposition), outside quotes and parentheses, and ends with «…».
     """
     full = plain(text).strip()
-    cuts = [i for i in (full.find(end) for end in _SHORT_ENDS) if i > 0]
-    short = full[: min(cuts)].strip() if cuts else full
+    cut = next((i for i in _outside_pairs(full) if i > 0 and full.startswith(_SHORT_ENDS, i)), None)
+    short = full[:cut].strip()
     if re.fullmatch(r"«[^«»]+»", short):
         short = short[1:-1]
-    limit = config.SHORT_MEANING_LENGTH
-    if len(short) <= limit:
+    room = config.SHORT_MEANING_LENGTH - len(_ELLIPSIS)
+    if len(short) <= config.SHORT_MEANING_LENGTH:
         return short
-    kept = ""
-    for word in short.split():
-        candidate = f"{kept} {word}" if kept else word
-        if len(candidate) + len(_ELLIPSIS) > limit:
-            break
-        kept = candidate
-    if not kept:
-        kept = short[: limit - len(_ELLIPSIS)]
+    ends = [i for i in _outside_pairs(short) if i <= room and _WORD_END.search(short[: i + 1])]
+    kept = short[: ends[-1]] if ends else re.sub(r"[«»()]", "", short)[:room]
     return kept.rstrip(",:;/—–- ") + _ELLIPSIS
+
+
+def _outside_pairs(text: str) -> Iterator[int]:
+    """Indexes of the text that are not inside «quotes» or parentheses."""
+    closing: list[str] = []
+    for index, ch in enumerate(text):
+        if not closing:
+            yield index
+        if ch in _PAIRS:
+            closing.append(_PAIRS[ch])
+        elif closing and ch == closing[-1]:
+            closing.pop()
 
 
 # --- Suffixes, themes ---
@@ -462,7 +484,11 @@ _CYRILLIC = re.compile(r"[\u0400-\u04ff]")
 _LATIN = re.compile(r"[A-Za-z]")
 
 
-def sentences(doc: Reference) -> list[Sentence]:
+_EDGES = re.compile(r"^[^\w-]+|[^\w-]+$")
+_SENTENCE_END = (".", "!", "?")
+
+
+def sentences(doc: Reference, forms: Collection[str]) -> list[Sentence]:
     """Example sentences of the reference, in document order.
 
     - `example`: list items `- **Huli** — переклад`. An item may hold several
@@ -474,17 +500,25 @@ def sentences(doc: Reference) -> list[Sentence]:
     Variants (`**a** / **b**`, `**a** = **b**`) become separate sentences
     with the same translation; a question and its answer (`**a** — **b** — x`)
     stay one. Generated blocks hold dictionary rows, not sentences, and are
-    skipped.
+    skipped. So is a definition: a dictionary form alone (one of `forms`), not
+    ended as a sentence (`**lin** — людина`); a phrase table keeps such rows.
     """
     found: list[Sentence] = []
     for index, section in enumerate(doc.section_ids):
         if section is None or index + 1 in doc.generated:
             continue
         for huli, uk, kind in _line_sentences(doc.lines, index):
+            if kind != PHRASE and _is_definition(huli, forms):
+                continue
             found.append(
                 {"huli": huli, "uk": uk, "section": section, "line": index + 1, "kind": kind}
             )
     return found
+
+
+def _is_definition(huli: str, forms: Collection[str]) -> bool:
+    """Whether the Huli part of an example is only a dictionary form: `lin`, `ka ven`, `-tai`."""
+    return not huli.endswith(_SENTENCE_END) and form_key(_EDGES.sub("", huli)) in forms
 
 
 def _line_sentences(lines: Sequence[str], index: int) -> list[tuple[str, str, str]]:
@@ -547,7 +581,26 @@ def _examples(tokens: Sequence[Token]) -> list[tuple[str, str]]:
     if not rest or rest[0].kind != TEXT or not rest[0].text.startswith(_ANSWER_JOIN):
         return []
     uk = _translation([Token(TEXT, rest[0].text[len(_ANSWER_JOIN) :]), *rest[1:]])
-    return _pairs(variants, uk)
+    return _pairs(variants, _first_sentences(uk, max(map(_sentence_count, variants), default=0)))
+
+
+_NEXT_SENTENCE = re.compile(r"(?<=[.!?]) +(?=[^\W\d_a-zа-яіїєґ])")
+"""Space between two sentences: an end mark before it, a capital letter after it."""
+
+
+def _sentence_count(text: str) -> int:
+    return len(_NEXT_SENTENCE.findall(text)) + 1
+
+
+def _first_sentences(text: str, count: int) -> str:
+    """The first `count` sentences: a translation has no more of them than its Huli text.
+
+    What follows is prose of the reference. Sentences inside parentheses or
+    «quotes» are part of the one around them.
+    """
+    outside = set(_outside_pairs(text))
+    breaks = [m.start() for m in _NEXT_SENTENCE.finditer(text) if m.start() in outside]
+    return text[: breaks[count - 1]] if len(breaks) >= count else text
 
 
 def _heads(tokens: Sequence[Token]) -> tuple[list[str], list[Token]]:

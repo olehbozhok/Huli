@@ -12,11 +12,13 @@ from pathlib import Path
 from . import config, files
 from .blocks import update_blocks
 from .build import build_data, build_sections, revision_and_source, to_json
+from .check_filter import FILTER_KINDS, CheckFilter
 from .derivation import Derivations
 from .dictionary import Processed, process
 from .model import Issue
 from .render import renderer
-from .todo import KINDS, TodoFilter, dictionary_todos, format_report, pronunciation_todos
+from .suffix_forms import MissingForms, missing_forms
+from .todo import dictionary_todos, format_report, pronunciation_todos
 
 EXIT_OK = 0
 EXIT_ERRORS = 1
@@ -70,8 +72,10 @@ def _parser() -> argparse.ArgumentParser:
         help="check everything without changing anything",
         description=(
             "Check the dictionary and the generated blocks of the reference: print every "
-            "error with its file and line, then the to-do report: what is not an error yet "
-            "but should be fixed or filled in. Only errors set the exit code. Changes nothing."
+            "error with its file and line, then the to-do report: what is not an error but "
+            "should be fixed or filled in. A verb or a state without one of its suffix forms "
+            "is an error here, though not in the other commands. Only errors set the exit "
+            "code. Changes nothing."
         ),
     )
     check.add_argument(
@@ -80,21 +84,22 @@ def _parser() -> argparse.ArgumentParser:
         help="print only the errors, without the to-do report",
     )
     narrow = check.add_argument_group(
-        "to-do filters",
-        "Narrow the to-do report; errors and the exit code stay the same. Filters combine "
-        "(all must hold), a repeated filter adds values. Not with --no-todo.",
+        "filters",
+        "Narrow what is printed of the to-do report and of the missing suffix forms. Other "
+        "errors are always printed; the number of errors and the exit code count everything. "
+        "Filters combine (all must hold), a repeated filter adds values. Not with --no-todo.",
     )
     narrow.add_argument(
         "--kind",
         action="append",
-        choices=list(KINDS),
-        help="only items of this kind",
+        choices=FILTER_KINDS,
+        help="only to-do items of this kind, or the missing suffix forms (suffix-form)",
     )
     narrow.add_argument(
         "--word",
         action="append",
         metavar="FORM",
-        help="only items about this word and the words derived from it through 'from'",
+        help="only what is about this word and the words derived from it through 'from'",
     )
     narrow.add_argument(
         "--suffix",
@@ -147,7 +152,7 @@ def _parser() -> argparse.ArgumentParser:
         description=(
             f"Copy {config.SITE_DIR}/ into the build directory and write {config.DATA_FILE} "
             f"and {config.SECTIONS_FILE} there. Writes nothing if the dictionary has errors. "
-            "In GitHub Actions the page names the built commit (GITHUB_SHA, GITHUB_REPOSITORY)."
+            "In GitHub Actions the page names the built commit (GITHUB_SHA)."
         ),
     )
     build.set_defaults(run=run_build)
@@ -192,32 +197,35 @@ def run_normalize(args: argparse.Namespace) -> int:
 def run_check(args: argparse.Namespace) -> int:
     """Report every error in the dictionary and the generated blocks; change nothing."""
     parser: argparse.ArgumentParser = args.parser
-    todo_filter = TodoFilter(
+    check_filter = CheckFilter(
         kinds=frozenset(args.kind or ()),
         forms=frozenset(form.casefold() for form in args.word or ()),
         suffixes=frozenset(args.suffix or ()),
         max_depth=args.max_depth,
     )
-    if args.no_todo and todo_filter.active:
-        parser.error("the to-do filters need the to-do report: drop --no-todo")
+    if args.no_todo and check_filter.active:
+        parser.error("the filters do not go with --no-todo: drop one or the other")
     path = args.root / config.DICTIONARY_FILE
     text = _read(path)
     if text is None:
         return EXIT_ERRORS
     name = files.display(path)
     result = process(text, name)
-    if unknown := todo_filter.unknown_forms(result.entries):
+    if unknown := check_filter.unknown_forms(result.entries):
         parser.error(f"--word: not in the dictionary: {', '.join(unknown)}")
     errors = list(result.errors)
     if result.canonical is not None and result.canonical != text:
         errors.insert(0, Issue(name, 0, "not in canonical form", "run: python huli.py normalize"))
     _report(errors)
-    # Blocks are compared with fresh content only when the dictionary is sound.
+    form_errors = _check_suffix_forms(result, name, check_filter)
+    # Blocks are compared with fresh content only when the dictionary is sound;
+    # missing suffix forms do not matter here, as they do not stop `generate`.
     block_errors = _update_all_blocks(args.root, result if not errors else None, write=False)
-    print(f"{name}: {len(result.entries)} rows, {len(errors) + block_errors} errors")
+    total = len(errors) + form_errors + block_errors
+    print(f"{name}: {len(result.entries)} rows, {total} errors")
     if not args.no_todo:
-        _print_todo(args.root, result, todo_filter)
-    return EXIT_ERRORS if errors or block_errors else EXIT_OK
+        _print_todo(args.root, result, check_filter)
+    return EXIT_ERRORS if total else EXIT_OK
 
 
 def run_generate(args: argparse.Namespace) -> int:
@@ -362,16 +370,37 @@ def _update_all_blocks(root: Path, result: Processed | None, *, write: bool) -> 
     return errors
 
 
-def _print_todo(root: Path, result: Processed, todo_filter: TodoFilter) -> None:
+def _check_suffix_forms(result: Processed, name: str, check_filter: CheckFilter) -> int:
+    """Report the words that lack suffix forms; return their number, one error per word.
+
+    The filter narrows only what is printed. With broken rows nothing is
+    checked: a form could be missing only because its row cannot be read.
+    """
+    if result.canonical is None:
+        print(f"{name}: suffix forms not checked, fix the broken rows first")
+        return 0
+    missing = missing_forms(result.entries)
+    shown = check_filter.missing_forms(missing, Derivations.from_entries(result.entries))
+    _report([m.issue(name) for m in shown])
+    if hidden := _count_forms(missing) - _count_forms(shown):
+        print(f"{name}: missing suffix forms hidden by the filters: {hidden}")
+    return len(missing)
+
+
+def _count_forms(missing: Sequence[MissingForms]) -> int:
+    return sum(len(m.suffixes) for m in missing)
+
+
+def _print_todo(root: Path, result: Processed, check_filter: CheckFilter) -> None:
     """Print the to-do report, narrowed by the filter; it never changes the exit code."""
     todos = dictionary_todos(result.entries, files.display(root / config.DICTIONARY_FILE))
     path = root / config.PRONUNCIATION_FILE
     if path.is_file():
         with contextlib.suppress(UnicodeDecodeError):
             todos += pronunciation_todos(files.read_text(path), files.display(path))
-    shown = todo_filter.apply(todos, Derivations.from_entries(result.entries))
+    shown = check_filter.todos(todos, Derivations.from_entries(result.entries))
     print()
-    if todo_filter.active:
+    if check_filter.active:
         print(f"to do: {len(shown)} of {len(todos)}")
     else:
         print(f"to do: {len(todos)}" if todos else "to do: nothing")

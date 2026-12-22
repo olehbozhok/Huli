@@ -11,7 +11,17 @@ import {
   osaDistance,
   tokenize,
 } from "./text.js";
-import { lemmas, numberVariants, stemRelation, ukKey, ukStem, wordFuzzyLimit } from "./uk.js";
+import {
+  isInfinitive,
+  isVerbForm,
+  lemmas,
+  numberVariants,
+  stemRelation,
+  ukKey,
+  ukStem,
+  withoutPrefix,
+  wordFuzzyLimit,
+} from "./uk.js";
 
 /** @typedef {import('./types.js').Data} Data */
 /** @typedef {import('./types.js').Word} Word */
@@ -22,6 +32,8 @@ import { lemmas, numberVariants, stemRelation, ukKey, ukStem, wordFuzzyLimit } f
 /** @typedef {import('./types.js').FamilyNode} FamilyNode */
 /** @typedef {import('./types.js').Family} Family */
 /** @typedef {import('./types.js').HomeModel} HomeModel */
+/** @typedef {import('./types.js').CardNotes} CardNotes */
+/** @typedef {import('./types.js').Run} Run */
 /** @typedef {import('./types.js').SectionGroup} SectionGroup */
 /** @typedef {import('./types.js').MeaningHit} MeaningHit */
 /** @typedef {import('./types.js').Decomposition} Decomposition */
@@ -36,9 +48,12 @@ import { lemmas, numberVariants, stemRelation, ukKey, ukStem, wordFuzzyLimit } f
 /** @typedef {import('./types.js').SuffixGroup} SuffixGroup */
 
 /** Version of data.json this code reads. */
-export const SCHEMA = 2;
+export const SCHEMA = 3;
 
 const SUFFIX_MARK = "-";
+
+/** The part of speech (`pos`) of the number words. */
+const NUMERAL = "число";
 
 /** How many hits a layer shows at first; the rest are a button away. */
 export const LIMITS = Object.freeze({
@@ -89,6 +104,8 @@ export function buildIndex(data) {
   const order = new Map();
   /** @type {Map<string, string[]>} */
   const derived = new Map();
+  /** @type {Map<string, string>} */
+  const numerals = new Map();
   /** @type {MeaningEntry[]} */
   const meanings = [];
   for (const word of data.words) {
@@ -101,6 +118,7 @@ export function buildIndex(data) {
       derived.set(part, children);
     }
     word.meanings.forEach((meaning, index) => {
+      if (meaning.pos === NUMERAL) numerals.set(form, meaning.section);
       const text = meaning.uk.map((run) => ("t" in run ? run.t : " ")).join("");
       const { main, notes } = splitNotes(text);
       const tokens = tokenize(main).map(meaningKey);
@@ -110,8 +128,10 @@ export function buildIndex(data) {
         meaning: index,
         tokens,
         stems: tokens.map(stemOf),
+        lemmas: tokens.map(lemmas),
         notes: noteTokens,
         noteStems: noteTokens.map(stemOf),
+        noteLemmas: noteTokens.map(lemmas),
       });
     });
   }
@@ -145,6 +165,7 @@ export function buildIndex(data) {
     suffixes,
     endings,
     derived,
+    numerals,
     depth: derivationDepths(words),
     meanings,
     sentenceTokens,
@@ -276,6 +297,64 @@ function meaningKey(token) {
 // --- Lookups for the card ---
 
 /**
+ * A form as the dictionary writes it (`hou aro` -> `Hou Aro`), or as it is when
+ * it is not in the dictionary.
+ * @param {Index} index
+ * @param {string} form Normalized form.
+ * @returns {string}
+ */
+export function spellingOf(index, form) {
+  return index.words.get(form)?.spelling ?? form;
+}
+
+/**
+ * The notes of a word's card. The note of a row with `nosuf` explains those
+ * suffixes; without a note, the suffixes themselves are listed. A note that
+ * several meanings share is given once, at the first of them.
+ * @param {Word} word
+ * @returns {CardNotes}
+ */
+export function cardNotes(word) {
+  /** @type {Set<string>} */
+  const seen = new Set();
+  /** @param {Run[]} note */
+  const first = (note) => {
+    const known = seen.size;
+    return seen.add(JSON.stringify(note)).size > known;
+  };
+  return {
+    meanings: word.meanings.map((m) =>
+      m.note && !m.nosuf.length && first(m.note) ? m.note : null,
+    ),
+    suffixes: word.meanings
+      .filter((m) => m.nosuf.length)
+      .flatMap((m) => (m.note ? suffixReasons(m.note) : m.nosuf.map((s) => [{ w: s }])))
+      .filter(first),
+  };
+}
+
+const REASON_BREAK = /;\s*$/;
+
+/**
+ * A note about suffixes by reason: a `;` right before a suffix starts the next
+ * one (`**-tai** не додають: …; **-kano** не додають: …`).
+ * @param {Run[]} note
+ * @returns {Run[][]}
+ */
+function suffixReasons(note) {
+  /** @type {Run[][]} */
+  const reasons = [[]];
+  note.forEach((run, k) => {
+    const next = note[k + 1];
+    const ends = "t" in run && REASON_BREAK.test(run.t) && next && "w" in next && isSuffix(next.w);
+    const kept = ends ? { t: run.t.replace(REASON_BREAK, "") } : run;
+    if (!("t" in kept) || kept.t) reasons[reasons.length - 1].push(kept);
+    if (ends) reasons.push([]);
+  });
+  return reasons;
+}
+
+/**
  * A form with its short meanings, or null if it is not in the dictionary.
  * @param {Index} index
  * @param {string} form
@@ -321,6 +400,33 @@ function lookAlike(index, start, longer) {
 }
 
 /**
+ * The ancestors of a form through `from` that have no known parent themselves
+ * (suffixes are not words), in dictionary order; the form itself when it has
+ * none. Safe against cycles.
+ * @param {Index} index
+ * @param {string} form Normalized form.
+ * @returns {string[]} [] for an unknown form.
+ */
+function rootsOf(index, form) {
+  if (!index.words.has(form)) return [];
+  /** @type {Set<string>} */
+  const roots = new Set();
+  /** @type {Set<string>} */
+  const seen = new Set();
+  /** @param {string} f */
+  const climb = (f) => {
+    if (seen.has(f)) return;
+    seen.add(f);
+    const up = (index.words.get(f)?.from ?? []).filter((p) => !isSuffix(p) && index.words.has(p));
+    if (up.length === 0) roots.add(f);
+    else up.forEach(climb);
+  };
+  climb(form);
+  if (!roots.size) roots.add(form); // a cycle with no way out
+  return [...roots].sort(byOrder(index));
+}
+
+/**
  * The family of a form: its ancestors through `from` (suffixes are not words),
  * every descendant of each, and look-alike forms with no formula in `from`.
  * Safe against cycles; trees stop FAMILY_DEPTH generations below the root.
@@ -329,25 +435,7 @@ function lookAlike(index, start, longer) {
  * @returns {Family}
  */
 export function family(index, form) {
-  /** @type {(f: string) => string[]} */
-  const parents = (f) =>
-    (index.words.get(f)?.from ?? []).filter(
-      (p) => !p.startsWith(SUFFIX_MARK) && index.words.has(p),
-    );
-  const roots = new Set();
-  const seen = new Set();
-  /** @param {string} f */
-  const climb = (f) => {
-    if (seen.has(f)) return;
-    seen.add(f);
-    const up = parents(f);
-    if (up.length === 0) roots.add(f);
-    else up.forEach(climb);
-  };
-  if (index.words.has(form)) climb(form);
-  if (seen.size && !roots.size) roots.add(form); // a cycle with no way out
-  const rootList = [...roots].sort(byOrder(index));
-
+  const rootList = rootsOf(index, form);
   const inTree = new Set();
   /**
    * @param {string} f
@@ -373,7 +461,7 @@ export function family(index, form) {
   const free = (f) =>
     index.words.has(f) &&
     !inTree.has(f) &&
-    !f.startsWith(SUFFIX_MARK) &&
+    !isSuffix(f) &&
     !f.includes(" ") &&
     !index.words.get(f)?.from;
   const found = new Set();
@@ -673,7 +761,44 @@ export function similarForms(index, query) {
 // --- Search ---
 
 /**
- * Search the dictionary. The mode depends on the query: a known suffix
+ * Search the dictionary (see searchLayers) and find out whether the query is a
+ * compound number.
+ * @param {Index} index
+ * @param {string} query
+ * @returns {SearchResult}
+ */
+export function search(index, query) {
+  const result = searchLayers(index, query);
+  return { ...result, numbers: numbersSection(index, result) };
+}
+
+/**
+ * The section on numbers when a result reads the query, or a word of it, as a
+ * number made of number words: `dudek`, `mil nautsent`, or digits that are no
+ * number word themselves (`20`). Null for anything else.
+ * @param {Index} index
+ * @param {SearchResult} result
+ * @returns {string | null}
+ */
+function numbersSection(index, { mode, terms, layers, gloss }) {
+  /** @param {WordHit[]} parts */
+  const isCompound = (parts) => parts.length > 0 && parts.every((p) => index.numerals.has(p.form));
+  /** @param {GlossItem} item A number word, also with the ending of the ordinal (`kvina`). */
+  const isNumeral = ({ match, form, suffixes }) =>
+    (match === "exact" || match === "decomposition") &&
+    index.numerals.has(form ?? "") &&
+    suffixes.every((s) => endingOf(index, s) !== null);
+  const found =
+    mode === "meaning"
+      ? terms.every(isDigits) && !layers.some((l) => l.id === "uk-meaning")
+      : layers.some((l) => l.id === "compound" && isCompound(l.hits[0].parts)) ||
+        gloss.some((item) => isCompound(item.parts)) ||
+        (gloss.length > 1 && gloss.every(isNumeral));
+  return found ? (index.numerals.values().next().value ?? null) : null;
+}
+
+/**
+ * Search the dictionary by layers. The mode depends on the query: a known suffix
  * (`-pin`) is shown as such; Cyrillic or only digits search the meanings;
  * one Latin word goes through the word layers; several Latin words are
  * glossed. Tokens that mix Latin letters with Cyrillic look-alikes are read
@@ -682,14 +807,14 @@ export function similarForms(index, query) {
  * @param {string} query
  * @returns {SearchResult}
  */
-export function search(index, query) {
+function searchLayers(index, query) {
   const normalized = normalize(query.slice(0, BOUNDS.query));
   const parts = queryClauses(normalized);
   const terms = parts.flat();
   /** @type {SearchResult} */
-  const result = { query: normalized, terms, mode: "empty", layers: [], gloss: [] };
+  const result = { query: normalized, terms, mode: "empty", layers: [], gloss: [], numbers: null };
   if (terms.length === 0) return result;
-  if (normalized.startsWith(SUFFIX_MARK) && terms.length === 1) {
+  if (isSuffix(normalized) && terms.length === 1) {
     const suffix = suffixOf(index, SUFFIX_MARK + terms[0]);
     if (suffix) return { ...result, mode: "word", layers: [suffixLayer(index, suffix)] };
   }
@@ -865,15 +990,20 @@ const RANK_LAYERS = /** @type {const} */ (["uk-word", "uk-stem", "uk-prefix", "u
  * A query word and what it may match: the word itself (`self`), its
  * dictionary forms (`lemma`, uk.js) and the same number written the other
  * way (`number`).
- * - self: the word, its stem, a related stem, a word it starts, a stem one letter off;
+ * - self: the word, its stem, a related stem, a word it starts, a stem one letter
+ *   off. A word with a dictionary form is no typo or start of another word, and
+ *   its own stem is only a related one (`піду` is `йти` before `під`);
  * - number: only the same token, ranked as the word;
- * - lemma: the same token, an equal stem of three letters or more, or a related
- *   stem; ranked as a related stem, a little lower when not the same token.
+ * - lemma: the same token, ranked as the word; an equal or related stem, a
+ *   little below a related stem.
+ * A meaning word that is another form of the variant ranks as a related stem.
  * @typedef {object} Variant
  * @property {"self" | "number" | "lemma"} kind
  * @property {string} token
  * @property {string} stem
  * @property {boolean} cyrillic
+ * @property {boolean} verb Whether the token can only be a verb.
+ * @property {boolean} irregular Whether the query word has dictionary forms.
  * @property {boolean} prefix Whether a meaning word may merely start with it.
  * @property {number} fuzzy Largest edit distance to a whole meaning word
  *   (self, Cyrillic only; 0 for none).
@@ -881,12 +1011,23 @@ const RANK_LAYERS = /** @type {const} */ (["uk-word", "uk-stem", "uk-prefix", "u
  */
 
 /**
- * @param {string} term
- * @returns {Variant[]}
+ * What a query word may match: its variants, and as a last resort the verbs it
+ * may be with a prefix cut off (`побачити` is also `бачити`).
+ * @typedef {object} QueryWord
+ * @property {Variant[]} variants
+ * @property {{token: string, stem: string}[]} bare Dictionary forms included.
+ * @property {boolean} verb Whether the word can only be a verb.
  */
-function variantsOf(term) {
+
+/**
+ * @param {string} term
+ * @returns {QueryWord}
+ */
+function queryWord(term) {
   const numbers = numberVariants(term);
   const known = lemmas(term);
+  const rests = isCyrillic(term) ? withoutPrefix(term) : [];
+  const verb = isVerbForm(term) || rests.flatMap(lemmas).some(isInfinitive); // `вип'ю`: пити
   /** @type {(kind: Variant["kind"], token: string) => Variant} */
   const variant = (kind, token) => {
     // a number word is a number: no stems (`десять` is not `десь`)
@@ -896,17 +1037,24 @@ function variantsOf(term) {
       token,
       stem: stemOf(token),
       cyrillic,
-      prefix: kind === "self" && token.length >= MIN_PREFIX && !isDigits(token),
-      // a known irregular form is no typo (`мене` is not `менш`)
+      verb: kind === "self" ? verb : isVerbForm(token),
+      irregular: known.length > 0,
+      prefix:
+        kind === "self" && token.length >= MIN_PREFIX && !isDigits(token) && known.length === 0,
+      // `мене` is not `менш`
       fuzzy: kind === "self" && cyrillic && known.length === 0 ? wordFuzzyLimit(token.length) : 0,
       distances: new Map(),
     };
   };
-  return [
-    variant("self", term),
-    ...numbers.map((t) => variant("number", t)),
-    ...known.map((t) => variant("lemma", t)),
-  ];
+  return {
+    variants: [
+      variant("self", term),
+      ...numbers.map((t) => variant("number", t)),
+      ...known.map((t) => variant("lemma", t)),
+    ],
+    bare: rests.flatMap((t) => [t, ...lemmas(t)]).map((token) => ({ token, stem: ukStem(token) })),
+    verb,
+  };
 }
 
 /** How much lower a dictionary form ranks when the meaning has only its stem. */
@@ -918,28 +1066,38 @@ const LEMMA_STEM_PENALTY = 0.5;
  * @param {Variant} v
  * @param {string} token
  * @param {string} stem
+ * @param {readonly string[]} forms Dictionary forms of the meaning word.
  * @returns {number | null}
  */
-function relate(v, token, stem) {
-  if (v.kind === "number") return token === v.token ? RANK.word : null;
-  if (v.kind === "lemma") {
-    if (token === v.token) return RANK.stem;
-    const relation = v.cyrillic ? stemRelation(v.stem, stem) : null;
-    const close =
-      relation === "prefix" ||
-      relation === "alternate" ||
-      (relation === "equal" && stem.length >= 3);
-    return close ? RANK.stem + LEMMA_STEM_PENALTY : null;
-  }
+function relate(v, token, stem, forms) {
   if (token === v.token) return RANK.word;
-  const relation = v.cyrillic ? stemRelation(v.stem, stem) : null;
-  if (relation === "equal") return RANK.word;
+  if (v.kind === "number") return null;
+  if (forms.includes(v.token)) return RANK.stem;
+  if (v.kind === "lemma") {
+    const relation = relationTo(v, token, stem);
+    return relation && relation !== "near" ? RANK.stem + LEMMA_STEM_PENALTY : null;
+  }
+  const relation = relationTo(v, token, stem);
+  if (relation === "equal") return v.irregular ? RANK.stem : RANK.word;
   if (relation === "alternate" || relation === "prefix") return RANK.stem;
   if (v.prefix && token.startsWith(v.token)) return RANK.prefix;
   const distance = wordDistance(v, token);
   if (distance <= v.fuzzy) return RANK.fuzzy + (distance - 1) * FUZZY_STEP;
   if (relation === "near") return RANK.fuzzy;
   return null;
+}
+
+/**
+ * How a variant relates to a meaning word by their stems (stemRelation). A verb
+ * and another word one letter off are two words (`працювати`, `правий`).
+ * @param {Variant} v
+ * @param {string} token
+ * @param {string} stem
+ * @returns {ReturnType<typeof stemRelation>}
+ */
+function relationTo(v, token, stem) {
+  const relation = v.cyrillic ? stemRelation(v.stem, stem) : null;
+  return relation === "near" && v.verb && !isVerbForm(token) ? null : relation;
 }
 
 /** How much lower each further edit ranks a whole-word fuzzy match. */
@@ -967,14 +1125,15 @@ function wordDistance(v, token) {
  * @param {Variant[]} variants
  * @param {string[]} tokens
  * @param {string[]} stems
+ * @param {(readonly string[])[]} forms Dictionary forms of each token (uk.js).
  * @returns {number | null}
  */
-function bestRank(variants, tokens, stems) {
+function bestRank(variants, tokens, stems, forms) {
   /** @type {number | null} */
   let best = null;
   for (const v of variants) {
     for (let k = 0; k < tokens.length; k++) {
-      const found = relate(v, tokens[k], stems[k]);
+      const found = relate(v, tokens[k], stems[k], forms[k]);
       if (found !== null && (best === null || found < best)) best = found;
       if (best === RANK.word) return best;
     }
@@ -983,18 +1142,133 @@ function bestRank(variants, tokens, stems) {
 }
 
 /**
- * How a meaning matches the query words: per word, its rank and whether only a note has it.
+ * Whether a meaning has a query word without its prefix, as an infinitive: only
+ * verbs take these prefixes (`погода` is not `по` + `година`).
+ * @param {QueryWord["bare"]} bare
  * @param {MeaningEntry} entry
- * @param {Variant[][]} queries
- * @returns {({rank: number, note: boolean} | null)[]}
+ * @returns {boolean}
  */
-function matchMeaning(entry, queries) {
-  return queries.map((variants) => {
-    const main = bestRank(variants, entry.tokens, entry.stems);
-    if (main !== null) return { rank: main, note: false };
-    const note = bestRank(variants, entry.notes, entry.noteStems);
-    return note === null ? null : { rank: note, note: true };
+function hasBare(bare, entry) {
+  return bare.some(({ token, stem }) =>
+    entry.tokens.some(
+      (t, k) => isInfinitive(t) && (t === token || stemRelation(stem, entry.stems[k]) === "equal"),
+    ),
+  );
+}
+
+/**
+ * How a query word was found in a meaning: outside notes, only in a note, only
+ * without its prefix, or as the root the word leads to (lead).
+ * @typedef {{rank: number, place: "main" | "note" | "bare" | "root"}} Match
+ */
+
+/**
+ * How a query word is found in a meaning as it is, or null.
+ * @param {MeaningEntry} entry
+ * @param {Variant[]} variants
+ * @returns {Match | null}
+ */
+function matchWord(entry, variants) {
+  const main = bestRank(variants, entry.tokens, entry.stems, entry.lemmas);
+  if (main !== null) return { rank: main, place: "main" };
+  const note = bestRank(variants, entry.notes, entry.noteStems, entry.noteLemmas);
+  return note === null ? null : { rank: note, place: "note" };
+}
+
+/**
+ * How every meaning matches each of the query words; null for a word it does
+ * not have. A word that is neither a whole meaning nor in a base's meaning is
+ * also looked up without its prefix and led to its root (lead): `вибачати`
+ * (**par**) is not `бачити`, while `побачити` is.
+ * @param {Index} index
+ * @param {QueryWord[]} queries
+ * @returns {(Match | null)[][]}
+ */
+function matchMeanings(index, queries) {
+  /** @type {(Match | null)[][]} */
+  const found = index.meanings.map((entry) => queries.map((q) => matchWord(entry, q.variants)));
+  queries.forEach((query, k) => {
+    const own = index.meanings.filter((entry, i) => {
+      const match = found[i][k];
+      return match?.place === "main" && match.rank === RANK.word && !isSuffix(entry.form);
+    });
+    const { token } = query.variants[0];
+    const settled = own.some(
+      ({ form, tokens }) =>
+        index.depth.get(form) === 0 || (tokens.length === 1 && tokens[0] === token),
+    );
+    if (settled) return;
+    const { bare, roots } = lead(
+      index,
+      query,
+      own,
+      found.some((ranks) => ranks[k]?.rank === RANK.word),
+    );
+    index.meanings.forEach((entry, i) => {
+      if (queries.length === 1 && roots.has(entry))
+        found[i][k] = { rank: RANK.word, place: "root" };
+      else if (bare.has(entry)) found[i][k] ??= { rank: RANK.fuzzy, place: "bare" };
+    });
   });
+  return found;
+}
+
+/**
+ * Where a word leads that no root has in its meaning: `bare`, the meanings with
+ * the verb without its prefix, and `roots`, the meanings of roots to show right
+ * after the exact ones:
+ * - the verb without its prefix, in the root of a derived word that has the verb
+ *   (`побачити`: **viditai** comes from **vidi**, `бачити`);
+ * - the verb without its prefix as a whole meaning of a root, when no meaning
+ *   has the verb itself (`поїсти`: **komo**);
+ * - else the only root of the words made right from it that have the verb
+ *   (`сісти`: **stultai** comes from **stul**), if it is a verb too. Then the
+ *   verb without its prefix is another word and `bare` is empty (`пробачити` in
+ *   **partai** is **par**, not `бачити`).
+ * @param {Index} index
+ * @param {QueryWord} query
+ * @param {MeaningEntry[]} own Meanings that have the word itself.
+ * @param {boolean} known Whether some meaning or note has the word itself.
+ * @returns {{bare: Set<MeaningEntry>, roots: Set<MeaningEntry>}}
+ */
+function lead(index, { variants, bare, verb }, own, known) {
+  const derived = own.filter(({ form }) => index.words.get(form)?.from);
+  // the word or its dictionary form before a mere stem: `почути` is not `почуватися`
+  const same = derived.filter(({ tokens }) => variants.some((v) => tokens.includes(v.token)));
+  const evidence = same.length ? same : derived;
+  /** @param {MeaningEntry[]} entries */
+  const rootsOfAll = (entries) => new Set(entries.flatMap(({ form }) => rootsOf(index, form)));
+
+  const direct = rootsOfAll(
+    evidence.filter((entry) => index.depth.get(entry.form) === 1 && hasVerb(entry, variants)),
+  );
+  const withBare = index.meanings.filter((entry) => hasBare(bare, entry));
+  const bases = withBare.filter(({ form }) => index.depth.get(form) === 0);
+  const evident = rootsOfAll(evidence);
+  const confirmed = bases.filter(({ form }) => evident.has(form));
+  if (confirmed.length || !direct.size) {
+    const whole = known ? [] : bases.filter(({ tokens }) => tokens.length === 1);
+    const lifted = confirmed.length ? confirmed : whole;
+    // a noun stays first: `злам` is **krekpin** before **krek**
+    return { bare: new Set(withBare), roots: new Set(verb || direct.size ? lifted : []) };
+  }
+  const roots = index.meanings.filter(
+    ({ form, meaning, tokens }) =>
+      direct.size === 1 && direct.has(form) && meaning === 0 && tokens.some(isInfinitive),
+  );
+  return { bare: new Set(), roots: new Set(roots) };
+}
+
+/**
+ * Whether a meaning has the query word as an infinitive.
+ * @param {MeaningEntry} entry
+ * @param {Variant[]} variants
+ * @returns {boolean}
+ */
+function hasVerb({ tokens, stems, lemmas: forms }, variants) {
+  return tokens.some(
+    (t, k) => isInfinitive(t) && bestRank(variants, [t], [stems[k]], [forms[k]]) === RANK.word,
+  );
 }
 
 /**
@@ -1005,14 +1279,14 @@ function matchMeaning(entry, queries) {
  * a stem one letter off or a stem of its dictionary form (`друзі` is not `другий`).
  * @param {MeaningEntry} entry
  * @param {string[]} terms
- * @param {Variant[][]} queries
+ * @param {QueryWord[]} queries
  * @returns {boolean}
  */
 function isWholeMeaning(entry, terms, queries) {
   if (entry.tokens.length !== terms.length) return false;
   if (terms.length === 1) {
     const [token, stem] = [entry.tokens[0], entry.stems[0]];
-    return queries[0].some((v) => sameWord(v, token, stem));
+    return queries[0].variants.some((v) => sameWord(v, token, stem));
   }
   return terms.every(
     (t, k) => entry.tokens[k] === t || numberVariants(t).includes(entry.tokens[k]),
@@ -1028,29 +1302,41 @@ function isWholeMeaning(entry, terms, queries) {
  */
 function sameWord(v, token, stem) {
   if (token === v.token) return true;
-  if (v.kind !== "self" || !v.cyrillic) return false; // a dictionary form only as itself
-  const relation = stemRelation(v.stem, stem);
+  // a word with a dictionary form is that form and nothing else (`допоміг` is not `допомога`)
+  if (v.kind !== "self" || !v.cyrillic || v.irregular) return false;
+  if (v.verb && !isInfinitive(token)) return false; // `жартую` is not `жарт`, `випити` not `випите`
+  const relation = relationTo(v, token, stem);
   return relation === "equal" || relation === "alternate";
 }
 
 const MEANING_LAYERS = /** @type {const} */ ([
   "uk-meaning",
+  "uk-root",
   ...RANK_LAYERS,
   "uk-partial",
   "uk-note",
+  "uk-bare",
+  "uk-suffix",
 ]);
+const ROOT = MEANING_LAYERS.indexOf("uk-root");
+const RANKED = MEANING_LAYERS.indexOf(RANK_LAYERS[0]);
 const PARTIAL = MEANING_LAYERS.indexOf("uk-partial");
 const NOTE = MEANING_LAYERS.indexOf("uk-note");
+const BARE = MEANING_LAYERS.indexOf("uk-bare");
+const SUFFIX = MEANING_LAYERS.indexOf("uk-suffix");
 
 /**
  * Layers for a search among the meanings (Cyrillic or digits).
  *
- * A meaning that is exactly the query comes first (`uk-meaning`). The other
+ * A meaning that is exactly the query comes first (`uk-meaning`), then the root
+ * a verb leads to (`uk-root`, see lead). The other
  * meanings that have every query word outside notes fall into the layer of
  * their weakest match (`uk-word` … `uk-fuzzy`). Meanings with only some of
  * the words follow (`uk-partial`): one of the words they have must be at
  * least MIN_PARTIAL letters long, unless no meaning has all the words.
- * Meanings that need a note for a word come last (`uk-note`).
+ * Meanings that need a note for a word follow (`uk-note`), then those that have
+ * a word only without its prefix (`uk-bare`). Suffixes come after every word
+ * (`uk-suffix`), in the order their meanings would have given them.
  *
  * A form is listed once, in the best layer of its meanings. Within a layer:
  * fewer missing words, fewer words found only in notes, more letters of the
@@ -1063,29 +1349,34 @@ const NOTE = MEANING_LAYERS.indexOf("uk-note");
  */
 function searchMeanings(index, terms) {
   const keys = terms.map(meaningKey);
-  const queries = keys.map(variantsOf);
+  const queries = keys.map(queryWord);
   /** @type {{entry: MeaningEntry, layer: number, key: number[], shortOnly: boolean}[]} */
   const matches = [];
   let anyFull = false;
-  for (const entry of index.meanings) {
-    const ranks = matchMeaning(entry, queries);
+  const matched = matchMeanings(index, queries);
+  for (const [i, entry] of index.meanings.entries()) {
+    const ranks = matched[i];
     const found = ranks.filter((r) => r !== null);
     if (found.length === 0) continue;
     const missing = terms.length - found.length;
     /** @type {number} */
     let layer;
     let shortOnly = false;
-    if (missing > 0) {
+    if (found.some((r) => r.place === "root")) {
+      layer = ROOT;
+    } else if (found.some((r) => r.place === "bare")) {
+      layer = BARE;
+    } else if (missing > 0) {
       layer = PARTIAL;
       shortOnly = !keys.some((t, k) => ranks[k] !== null && t.length >= MIN_PARTIAL);
-    } else if (found.some((r) => r.note)) {
+    } else if (found.some((r) => r.place === "note")) {
       layer = NOTE;
     } else {
-      anyFull = true;
+      anyFull ||= !isSuffix(entry.form);
       const weakest = Math.floor(Math.max(...found.map((r) => r.rank)));
-      layer = isWholeMeaning(entry, keys, queries) ? 0 : 1 + weakest;
+      layer = isWholeMeaning(entry, keys, queries) ? 0 : RANKED + weakest;
     }
-    const notes = found.filter((r) => r.note).length;
+    const notes = found.filter((r) => r.place === "note").length;
     const letters = keys.reduce((sum, t, k) => sum + (ranks[k] ? t.length : 0), 0);
     const score = found.reduce((sum, r) => sum + r.rank, 0);
     const depth = index.depth.get(entry.form) ?? 0;
@@ -1109,6 +1400,7 @@ function searchMeanings(index, terms) {
   const groups = MEANING_LAYERS.map(() => []);
   const sorted = [...best.entries()].sort(
     ([a, x], [b, y]) =>
+      Number(isSuffix(a)) - Number(isSuffix(b)) ||
       x.layer - y.layer ||
       compareKeys(x.key, y.key) ||
       (index.order.get(a) ?? 0) - (index.order.get(b) ?? 0),
@@ -1116,13 +1408,21 @@ function searchMeanings(index, terms) {
   for (const [form, found] of sorted) {
     const word = /** @type {Word} */ (index.words.get(form));
     const meanings = found.meanings;
-    groups[found.layer].push({
+    groups[isSuffix(form) ? SUFFIX : found.layer].push({
       form,
       shorts: unique(meanings.map((m) => word.meanings[m].short)),
       meanings,
     });
   }
   return nonEmpty(MEANING_LAYERS.map((id, k) => layer(id, groups[k], LIMITS.meanings)));
+}
+
+/**
+ * @param {string} form
+ * @returns {boolean}
+ */
+function isSuffix(form) {
+  return form.startsWith(SUFFIX_MARK);
 }
 
 /**
@@ -1227,9 +1527,7 @@ export function homeModel(index, unthemed) {
   return {
     grammar: groupSections(sections.filter((s) => s.file === "rules")),
     pronunciation: sections.filter((s) => s.file === "pronunciation"),
-    particles: [...new Set(particles)]
-      .sort((a, b) => (index.order.get(a) ?? 0) - (index.order.get(b) ?? 0))
-      .flatMap((f) => wordHit(index, f) ?? []),
+    particles: particles.flatMap((f) => wordHit(index, f) ?? []),
     suffixes: suffixGroups(index, suffixes),
     themes: groups,
   };

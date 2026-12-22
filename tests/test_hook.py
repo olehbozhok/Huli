@@ -19,7 +19,7 @@ HEADER = "huli\tplace\tn\tpos\tuk\tstress\ttheme\tfrom\tnosuf\tnote\n"
 DICTIONARY = (
     HEADER
     + "mi\t2\t10\tзайменник\tя\t\tЗайменники\tmi\t\t\n"
-    + "naro\t8\t10\tдієслово\tмати настрій\tnAro\tДієслова\tnaro\t\t\n"
+    + "naro\t8\t10\tдієслово\tмати настрій\tnAro\tДієслова\tnaro\t-kano -tai -pin\t\n"
 )
 
 
@@ -128,6 +128,7 @@ class PreCommitHookTest(unittest.TestCase):
         done = self.commit()
         self.assertEqual(done.returncode, 0, done.stderr)
         without_pos = DICTIONARY.replace("займенник", "").replace("дієслово", "")
+        without_pos = without_pos.replace("-kano -tai -pin", "")
         self.assertEqual(self.committed(config.DICTIONARY_FILE), without_pos)
         self.assertEqual(self.status(), "")
 
@@ -166,6 +167,18 @@ class PreCommitHookTest(unittest.TestCase):
         self.assertEqual(done.returncode, 1)
         self.assertIn("error:", done.stderr)  # git sends hook output to stderr
         self.assertIn("pre-commit: dictionary.tsv has errors", done.stderr)
+        self.assertEqual(self.git("rev-parse", "HEAD"), before)
+        self.assertEqual(self.git("diff", "--cached"), staged)
+
+    def test_missing_suffix_form_blocks_the_commit_and_leaves_the_index(self) -> None:
+        before = self.git("rev-parse", "HEAD")
+        self.write(config.DICTIONARY_FILE, DICTIONARY.replace("-kano -tai -pin", "-kano -tai"))
+        self.git("add", config.DICTIONARY_FILE)
+        staged = self.git("diff", "--cached")
+        done = self.commit()
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("'naro' lacks suffix forms: naropin", done.stderr)
+        self.assertIn("pre-commit: fix the errors above", done.stderr)
         self.assertEqual(self.git("rev-parse", "HEAD"), before)
         self.assertEqual(self.git("diff", "--cached"), staged)
 

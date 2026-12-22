@@ -41,18 +41,14 @@ class Section:
 
     `id` is the section number (`11c`), or the plain heading text when the
     heading has no number. `start` and `end` are 0-based line indexes, `end`
-    exclusive; `line` is the 1-based line of the heading.
+    exclusive; `anchor` is the heading's anchor on GitHub (`heading_anchors`).
     """
 
     id: str
     title: str
     start: int
     end: int
-
-    @property
-    def line(self) -> int:
-        """1-based number of the heading line."""
-        return self.start + 1
+    anchor: str
 
 
 _INLINE = re.compile(
@@ -156,6 +152,7 @@ def lines_of(text: str) -> list[str]:
 
 def split_sections(lines: Sequence[str]) -> list[Section]:
     """The `##` sections of a document in order; `###` subsections stay inside theirs."""
+    anchors = heading_anchors(lines)
     sections: list[Section] = []
     opened: tuple[int, re.Match[str]] | None = None
     for index, line in enumerate([*lines, "# end"]):
@@ -165,12 +162,35 @@ def split_sections(lines: Sequence[str]) -> list[Section]:
         if opened is not None:
             start, match = opened
             title = plain(match["title"])
-            sections.append(Section(match["id"] or title, title, start, index))
+            sections.append(Section(match["id"] or title, title, start, index, anchors[start]))
             opened = None
         section = _SECTION.match(line)
         if section is not None and index < len(lines):
             opened = (index, section)
     return sections
+
+
+_NOT_IN_ANCHOR = re.compile(r"[^\w\- ]")
+
+
+def heading_anchors(lines: Sequence[str]) -> dict[int, str]:
+    """The anchor GitHub gives each heading of a rendered file, by 0-based line index.
+
+    The heading text without markup, in lowercase; letters, digits, `_` and
+    `-` stay, a space becomes `-`, the rest is dropped. A repeated anchor gets
+    `-1`, `-2`… in document order, whatever the level of the headings.
+    """
+    anchors: dict[int, str] = {}
+    seen: dict[str, int] = {}
+    for index, line in enumerate(lines):
+        heading = _HEADING.match(line)
+        if heading is None:
+            continue
+        anchor = _NOT_IN_ANCHOR.sub("", plain(heading["text"]).lower()).replace(" ", "-")
+        repeated = seen.get(anchor, 0)
+        seen[anchor] = repeated + 1
+        anchors[index] = f"{anchor}-{repeated}" if repeated else anchor
+    return anchors
 
 
 def without_comments(lines: Sequence[str]) -> list[str | None]:

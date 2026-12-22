@@ -37,8 +37,8 @@ jobs:
       - id: pages
         uses: actions/configure-pages@v6
 
-      # GITHUB_SHA, GITHUB_REPOSITORY and GITHUB_SERVER_URL name the commit
-      # the page links to.
+      # GITHUB_SHA is the revision the page shows; GITHUB_REPOSITORY and
+      # GITHUB_SERVER_URL name the repository it links to.
       # python3 is the one preinstalled on ubuntu-slim (3.12); the build needs
       # only the standard library.
       - name: Build

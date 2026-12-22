@@ -1,6 +1,6 @@
 // @ts-check
 // Ukrainian morphology for the search by meaning (pure): endings, stems, how two
-// stems relate, irregular forms and number words. Ukrainian to Ukrainian only:
+// stems relate, irregular forms, verb prefixes and number words. Ukrainian to Ukrainian only:
 // nothing here knows Huli.
 
 import { isDigits, osaDistance } from "./text.js";
@@ -32,31 +32,65 @@ export function wordFuzzyLimit(length) {
 }
 
 /**
- * Endings cut off a Ukrainian word to get its stem; longest first.
- * Case endings of nouns and adjectives, verb endings (infinitive, present,
- * past, imperative) and the final soft sign, so that `стілець` and `стільця`
- * give stems one letter apart.
+ * Every start with every end: `cross(["а"], ["ти", "в"])` is `["ати", "ав"]`.
+ * @param {string[]} starts
+ * @param {string[]} ends
+ * @returns {string[]}
+ */
+function cross(starts, ends) {
+  return starts.flatMap((start) => ends.map((end) => start + end));
+}
+
+/** Ends of the present tense after a vowel: чита-ю, чита-єш, збира-єть(ся). */
+const PRESENT = ["ю", "єш", "є", "ємо", "єте", "ють", "єть"];
+
+/** Ends of the infinitive and the past tense after a vowel: чита-ти, чита-в, чита-ла. */
+const PAST = ["ти", "в", "ла", "ло", "ли"];
+
+/** Endings only verbs have (nouns have `-ів`, `-у` and `-и` as well). */
+// prettier-ignore
+const VERB_ENDINGS = [
+  ...cross(["ува", "юва"], [...PRESENT, ...PAST]),
+  ...cross(["у", "ю"], [...PRESENT, "й", "йте"]),
+  ...cross(["а", "я"], [...PRESENT, ...PAST, "й", "йте"]),
+  ...cross(["и", "і"], PAST).filter((ending) => ending !== "ів"),
+  "ить", "ать", "ять", "уть", "емо", "имо", "ете", "ите", "еш", "иш",
+  ...PRESENT.filter((ending) => ending !== "ю" && ending !== "є"), "ть", "ти",
+];
+
+/**
+ * Endings cut off a Ukrainian word to get its stem; longest first: those of
+ * verbs, the case endings of nouns and adjectives and the final soft sign, so
+ * that `стілець` and `стільця` give stems one letter apart. The reflexive `ся`
+ * is cut before them (ukStem).
  */
 export const UK_ENDINGS = Object.freeze(
   // prettier-ignore
   [
-    "увати",
-    "ться", "тися", "ують", "ають",
+    ...VERB_ENDINGS,
     "ами", "ями", "ові", "ого", "ому", "ими", "ьми",
-    "ати", "ити", "іти", "яти", "ить", "ать", "ять", "уть", "ють",
-    "емо", "имо", "ємо", "ете", "ите", "єте", "уєш", "аєш", "аємо", "аєте",
-    "ий", "ій", "им", "ім", "ей", "ів", "ою", "ею", "ах", "ях",
-    "ти", "ть", "ся", "ом", "ям", "ої", "ми", "те", "ла", "ло", "ли",
-    "еш", "иш", "єш", "ує", "ую", "ає", "аю",
+    "ий", "ій", "им", "ім", "ів", "ей", "ою", "ею", "ах", "ях",
+    "ом", "ем", "єм", "ам", "ям", "ої", "ми", "те", "ла", "ло", "ли",
     "у", "ю", "а", "я", "і", "и", "о", "е", "є", "ь",
   ].sort((a, b) => b.length - a.length),
 );
+
+const VERBAL = new Set(VERB_ENDINGS);
+
+/** The reflexive particle at the end of a verb, cut before its ending. */
+const REFLEXIVE = "ся";
 
 /** Fewest letters a stem keeps. */
 export const MIN_STEM = 2;
 
 /** Words this long or shorter are never cut: `сто`, `ніч`, `час` are stems already. */
 const WHOLE = 3;
+
+/**
+ * Shortest stem that equals another as evidence of one word: `мати` is not
+ * `мало`. Forms of the verbs with shorter stems (`знати`, `пити`) are in UK_LEMMAS.
+ */
+export const MIN_EQUAL_STEM = 3;
 
 /** Shortest stem that matches as the start of a longer one (`люди` ~ `людин`). */
 export const MIN_PREFIX_STEM = 4;
@@ -65,19 +99,44 @@ export const MIN_PREFIX_STEM = 4;
 export const MIN_FUZZY_STEM = 4;
 
 /**
- * Stem of a normalized Ukrainian word: the longest ending of UK_ENDINGS cut
- * off, if at least MIN_STEM letters remain. Words of up to three letters stay whole.
+ * @param {string} word
+ * @returns {string}
+ */
+function withoutReflexive(word) {
+  return word.endsWith(REFLEXIVE) ? word.slice(0, -REFLEXIVE.length) : word;
+}
+
+/**
+ * The longest ending that leaves a stem of MIN_STEM letters, or "".
+ * @param {string} body A word without `ся`.
+ * @returns {string}
+ */
+function endingOf(body) {
+  const fits = (/** @type {string} */ e) => body.length - e.length >= MIN_STEM && body.endsWith(e);
+  return UK_ENDINGS.find(fits) ?? "";
+}
+
+/**
+ * Whether a word can only be a verb by its ending: `жартую` is, `жарт` and
+ * `бачу` are not.
+ * @param {string} word
+ * @returns {boolean}
+ */
+export function isVerbForm(word) {
+  return word.length > WHOLE && VERBAL.has(endingOf(withoutReflexive(word)));
+}
+
+/**
+ * Stem of a normalized Ukrainian word: the reflexive `ся`, then the longest
+ * ending of UK_ENDINGS cut off, if at least MIN_STEM letters remain. Words of
+ * up to three letters stay whole.
  * @param {string} word
  * @returns {string}
  */
 export function ukStem(word) {
   if (word.length <= WHOLE) return word;
-  for (const ending of UK_ENDINGS) {
-    if (word.endsWith(ending) && word.length - ending.length >= MIN_STEM) {
-      return word.slice(0, -ending.length);
-    }
-  }
-  return word;
+  const body = withoutReflexive(word);
+  return body.slice(0, body.length - endingOf(body).length);
 }
 
 /** Shortest stems compared through alternationKey. */
@@ -97,17 +156,18 @@ export function alternationKey(stem) {
 }
 
 /**
- * How two stems relate, best first: `equal`; `alternate` (both of at least
- * MIN_ALTERNATION_STEM letters, equal after alternationKey); `prefix` (the
- * shorter, of at least MIN_PREFIX_STEM letters, starts the longer); `near`
- * (both of at least MIN_FUZZY_STEM letters, one edit apart: a changed,
- * missing or swapped letter, as in typos); or null.
+ * How two stems relate, best first: `equal` (of at least MIN_EQUAL_STEM
+ * letters); `alternate` (both of at least MIN_ALTERNATION_STEM letters, equal
+ * after alternationKey); `prefix` (the shorter, of at least MIN_PREFIX_STEM
+ * letters, starts the longer); `near` (both of at least MIN_FUZZY_STEM
+ * letters, one edit apart: a changed, missing or swapped letter, as in typos);
+ * or null.
  * @param {string} a
  * @param {string} b
  * @returns {"equal" | "alternate" | "prefix" | "near" | null}
  */
 export function stemRelation(a, b) {
-  if (a === b) return a.length >= MIN_STEM ? "equal" : null;
+  if (a === b) return a.length >= MIN_EQUAL_STEM ? "equal" : null;
   if (
     Math.min(a.length, b.length) >= MIN_ALTERNATION_STEM &&
     alternationKey(a) === alternationKey(b)
@@ -138,43 +198,157 @@ function invert(groups) {
 }
 
 /**
- * Irregular Ukrainian forms that neither endings nor alternationKey reach,
- * mapped to the dictionary form a meaning would use (`мене` -> `я`, `друзі` -> `друг`).
+ * Ukrainian forms that neither endings nor alternationKey reach, mapped to the
+ * dictionary form a meaning would use (`мене` -> `я`, `друзі` -> `друг`); for a
+ * verb also its perfective partner (`забути` -> `забувати`).
  * A form may have several (`їм` is `їсти` or `вони`). Keys and values are
  * normalized and without apostrophes (ukKey). Written as lemma -> forms, read through
  * a Map, so that no query word reaches an object prototype.
  */
+// prettier-ignore
 export const UK_LEMMAS = invert({
   я: ["мене", "мені", "мною"],
   ти: ["тебе", "тобі", "тобою"],
-  він: ["його", "йому", "ним"],
-  вона: ["її", "їй", "нею"],
+  він: ["його", "йому", "ним", "нього", "ньому"],
+  вона: ["її", "їй", "нею", "неї", "ній"],
   ми: ["нас", "нам", "нами"],
   ви: ["вас", "вам", "вами"],
-  вони: ["їх", "їм", "ними"],
-  йти: ["йду", "йдеш", "йде", "йдемо", "йдете", "йдуть", "іду", "ідеш", "іде", "ідемо", "ідуть"],
-  їсти: ["їм", "їси", "їсть", "їмо", "їсте", "їдять"],
-  пити: ["п'ю", "п'єш", "п'є", "п'ємо", "п'єте", "п'ють"],
+  вони: ["їх", "їм", "ними", "них"],
+  себе: ["собі", "собою"],
+  це: ["цього", "цьому", "цим"],
+  ця: ["цієї", "цій", "цю", "цією"],
+  цей: ["ці", "цих", "цими"],
+  усі: ["всі", "всіх", "усіх", "всім", "усім", "всіма"],
+  усе: ["все", "всього", "весь", "увесь", "вся"],
+  бути: [
+    "є", "буду", "будеш", "буде", "будемо", "будете", "будуть", "був", "була", "було", "були",
+    "будьте",
+  ],
+  йти: [
+    "йду", "йдеш", "йде", "йдемо", "йдете", "йдуть", "йди", "йдіть", "йшов", "йшла", "йшло", "йшли",
+    "іти", "іду", "ідеш", "іде", "ідемо", "ідете", "ідуть", "іди", "ідіть", "ішов", "ішла", "ішли",
+    "піти", "піду", "підеш", "піде", "підемо", "підете", "підуть", "пішов", "пішла", "пішло", "пішли",
+  ],
+  ходити: ["ходжу"],
+  їсти: ["їм", "їси", "їсть", "їмо", "їсте", "їдять", "їв", "їла", "їло", "їли", "їж", "їжте"],
+  їжа: ["їжі", "їжу", "їжею"],
+  пити: ["п'ю", "п'єш", "п'є", "п'ємо", "п'єте", "п'ють", "пив", "пила", "пили", "пий", "пийте"],
   хотіти: ["хочу", "хочеш", "хоче", "хочемо", "хочете", "хочуть"],
-  могти: ["можу", "можеш", "може", "можемо", "можете", "можуть"],
-  плакати: ["плачу", "плачеш", "плаче", "плачемо", "плачуть"],
+  могти: ["можу", "можеш", "може", "можемо", "можете", "можуть", "міг"],
+  допомагати: [
+    "допомогти", "допоможу", "допоможеш", "допоможе", "допоможемо", "допоможете", "допоможуть",
+    "допоможи", "допоможіть", "допоміг", "допомогла", "допомогло", "допомогли",
+  ],
+  плакати: ["плачу", "плачеш", "плаче", "плачемо", "плачете", "плачуть", "плач", "плачте"],
+  любити: ["люблю", "люблять"],
+  цікавитися: ["цікавлюся", "цікавляться"],
   сидіти: ["сиджу"],
-  чути: ["чую", "чуєш", "чує", "чуємо", "чують"],
-  мати: ["маю", "маєш", "має", "маємо", "мають"],
-  жити: ["живу", "живеш", "живе", "живемо", "живуть"],
+  сісти: ["сяду", "сядеш", "сяде", "сядемо", "сядете", "сядуть", "сядь", "сядьте", "сів", "сіла", "сіли"],
+  рости: ["росту", "ростеш", "росте", "ростемо", "ростете", "ростуть", "ріс", "росла", "росло", "росли"],
+  ставати: [
+    "стати", "стану", "станеш", "стане", "станемо", "станете", "стануть", "стань", "станьте",
+    "став", "стала", "стало", "стали",
+  ],
+  складати: ["скласти", "склав", "склала", "склало", "склали"],
+  чути: ["чую", "чуєш", "чує", "чуємо", "чуєте", "чують", "чув", "чула", "чуло", "чули"],
+  почути: ["почую", "почуєш", "почує", "почуємо", "почуєте", "почують", "почув", "почула", "почули"],
+  мати: ["маю", "маєш", "має", "маємо", "маєте", "мають", "мав", "мала", "мали", "май"],
+  знати: [
+    "знаю", "знаєш", "знає", "знаємо", "знаєте", "знають", "знав", "знала", "знало", "знали", "знай",
+    "знайте",
+  ],
+  діяти: ["дію", "дієш", "діє", "діємо", "дієте", "діють", "діяв", "діяла", "діяли"],
+  спати: ["сплю", "спиш", "спить", "спимо", "спите", "сплять", "спав", "спала", "спали", "спи"],
+  жити: ["живу", "живеш", "живе", "живемо", "живете", "живуть", "живи", "жив", "жила", "жили"],
+  вживати: ["вжити", "вжив", "вжила", "вжили"],
+  забувати: [
+    "забути", "забуду", "забудеш", "забуде", "забудемо", "забудете", "забудуть", "забудь",
+    "забудьте", "забув", "забула", "забуло", "забули",
+  ],
+  втрачати: ["втратити", "втрачу", "втратиш", "втратить", "втратять", "втратив", "втратила", "втратили"],
+  опускатися: ["опуститися", "опущуся", "опуститься", "опустився", "опустилася", "опустилися"],
+  вибачати: ["вибачити", "вибач", "вибачте", "вибачу", "вибачив", "вибачила", "вибачили"],
+  прощати: [
+    "простити", "прощу", "простив", "простила", "простили",
+    "пробачити", "пробач", "пробачте", "пробачу", "пробачив", "пробачила", "пробачили",
+  ],
+  голова: ["голів"],
+  готовий: ["готові"],
+  дівчина: ["дівчата", "дівчат", "дівчатам", "дівчатами", "дівчатах"],
+  "здоров'я": ["здоров'ю", "здоров'ям"],
+  "ім'я": ["імені", "іменем", "імена", "імен", "іменам", "іменами", "іменах"],
   людина: ["люди", "людей", "людям", "людьми", "людях"],
   друг: ["друзі", "друзів", "друзям", "друзями", "друзях"],
-  день: ["дня", "днів", "дні", "дню", "днем", "днями"],
+  день: ["дня", "днів", "дні", "дню", "днем", "днями", "дням", "днях"],
+  мама: ["мами"],
+  мета: ["мети"],
   ніч: ["ніччю"],
+  стан: ["стану"],
+  який: ["яка", "яке", "які", "якого", "якому", "яким", "якій", "яку", "якою", "яких", "якими"],
+  ранок: ["ранку", "ранком", "ранки", "ранків", "ранкам", "ранками", "ранках"],
 });
 
+/** Verb prefixes, with the variants before a cluster (`зі`, `піді`). */
+// prettier-ignore
+const PREFIXES = [
+  "пере", "піді", "віді", "розі", "наді", "при", "про", "під", "від", "роз", "обі", "уві",
+  "по", "за", "ви", "на", "до", "об", "зі", "з", "с", "у", "в",
+];
+
 /**
- * Dictionary forms of an irregular word, without the word itself; [] if none.
+ * Regular forms far from their infinitive: the present of the verbs in `-авати`
+ * (`стаю` -> `ставати`, `пізнаю` -> `пізнавати`) and the
+ * future in `-тиму` (`бачитиму` -> `бачити`), with or without `ся`.
+ * @type {readonly [RegExp, string][]}
+ */
+const LEMMA_RULES = [
+  [
+    new RegExp(`^((?:${PREFIXES.join("|")}|в?пі|ді)?(?:ста|да|зна))(?:${PRESENT.join("|")})(ся)?$`),
+    "$1вати$2",
+  ],
+  [/^(.+ти)(?:му|меш|ме|мемо|мете|муть|меть)(ся)?$/, "$1$2"],
+];
+
+/**
+ * Dictionary forms of a word, without the word itself: from UK_LEMMAS, else by
+ * LEMMA_RULES; [] if none.
  * @param {string} token A normalized word.
  * @returns {readonly string[]}
  */
 export function lemmas(token) {
-  return UK_LEMMAS.get(ukKey(token)) ?? [];
+  const key = ukKey(token);
+  const known = UK_LEMMAS.get(key);
+  if (known) return known;
+  return LEMMA_RULES.filter(([form]) => form.test(key)).map(([form, to]) => key.replace(form, to));
+}
+
+/** Fewest letters left after a prefix: `їв` of `поїв`. */
+const MIN_BARE = 2;
+
+/** Ends no verb form has (`перемога`; but `бачила`). */
+const NOT_VERB = /(?:[^л]а|ою|ом|ах)$/;
+
+/**
+ * A verb without its prefix, in every way it can be read (`побачити` ->
+ * `бачити`). Whether the rest is a word is for the search to see.
+ * @param {string} token A normalized word.
+ * @returns {string[]}
+ */
+export function withoutPrefix(token) {
+  const key = ukKey(token);
+  if (NOT_VERB.test(key)) return [];
+  return PREFIXES.filter((p) => key.startsWith(p) && key.length - p.length >= MIN_BARE).map((p) =>
+    key.slice(p.length),
+  );
+}
+
+/**
+ * Whether a word has the form of an infinitive: `бачити`, `сміятися`.
+ * @param {string} token
+ * @returns {boolean}
+ */
+export function isInfinitive(token) {
+  return /.ти(?:ся)?$/.test(token);
 }
 
 /** Number words (keys as ukKey gives them) and the digits a meaning writes them with. */

@@ -2,7 +2,7 @@
 // Entry point: loads the data, keeps the address in step with the page, handles input.
 
 import { formatHash, parseHash } from "./route.js";
-import { SCHEMA, buildIndex, counts, search } from "./search.js";
+import { SCHEMA, buildIndex, counts, search, spellingOf } from "./search.js";
 import { normalize } from "./text.js";
 import {
   TEXT,
@@ -140,11 +140,13 @@ function show(hash, moveFocus) {
       document.title = `${route.query} — ${TEXT.title}`;
       settle(showQuery(index, route.query), moveFocus);
       return;
-    case "word":
+    case "word": {
+      const word = normalize(route.form);
       input.value = "";
-      document.title = `${route.form} — ${TEXT.title}`;
-      settle(renderWord(content, index, normalize(route.form)), moveFocus);
+      document.title = `${spellingOf(index, word)} — ${TEXT.title}`;
+      settle(renderWord(content, index, word), moveFocus);
       return;
+    }
     case "section":
       input.value = "";
       document.title = `${route.id} — ${TEXT.title}`;

@@ -75,6 +75,7 @@ a b d e f g h i j k l m n o p q r s t u v x z
 | rr | рр | [rr] | **murr** — «мурр» [murr], **urra** |
 | mm | мм | [mm] | **bemm** — «бемм» [bɛmm], **bemmkano** |
 | dd | дд | [dd] | **addo** — «Аддо» [ˈaddɔ] |
+| kk | кк (швидко) | [kk] | **krekkano** — «креккАно» [krɛkˈkanɔ] |
 
 Приклад: **Tu murr mi maa?** — «ту мурр мі маА» [tu murr mi maˈa] — Ти мене чуєш?
 
@@ -96,7 +97,7 @@ a b d e f g h i j k l m n o p q r s t u v x z
 
 В інших словах наголос вільний, тож його вказують для кожного слова:
 
-<!-- generated: stress hash=0289046d3e7b -->
+<!-- generated: stress hash=d0063beb839e -->
 | Huli | Як читається | МФА |
 |------|--------------|-----|
 | **aba** | Aba | [ˈaba] |
@@ -115,6 +116,7 @@ a b d e f g h i j k l m n o p q r s t u v x z
 | **dakto** | dAkto | [ˈdaktɔ] |
 | **dau** | daU | [daˈu] |
 | **dodo** | dOdo | [ˈdɔdɔ] |
+| **dokekano** | dokekAno | [dɔkɛˈkanɔ] |
 | **dudu** | dUdu | [ˈdudu] |
 | **fuko** | fUko | [ˈfukɔ] |
 | **gadu** | gAdu | [ˈɡadu] |
@@ -122,11 +124,13 @@ a b d e f g h i j k l m n o p q r s t u v x z
 | **gepakano** | gepakAno | [ɡɛpaˈkanɔ] |
 | **grondo** | grOndo | [ˈɡrɔndɔ] |
 | **hai** | hAi | [ˈxai] |
+| **hapokano** | hapokAno | [xapɔˈkanɔ] |
 | **hizumu** | hIzumu | [ˈxizumu] |
 | **hou** | hOu | [ˈxɔu] |
 | **hubu** | hUbu | [ˈxubu] |
 | **hubukano** | hubukAno | [xubuˈkanɔ] |
 | **imakano** | imakAno | [imaˈkanɔ] |
+| **irikano** | irikAno | [iriˈkanɔ] |
 | **juva** | jUva | [ˈjuʋa] |
 | **kadi** | kAdi | [ˈkadi] |
 | **kale** | kAle | [ˈkalɛ] |
@@ -136,19 +140,24 @@ a b d e f g h i j k l m n o p q r s t u v x z
 | **kilko** | kIlko | [ˈkilkɔ] |
 | **kisu** | kIsu | [ˈkisu] |
 | **komo** | kOmo | [ˈkɔmɔ] |
+| **komokano** | komokAno | [kɔmɔˈkanɔ] |
 | **konomo** | konOmo | [kɔˈnɔmɔ] |
+| **konomokano** | konomokAno | [kɔnɔmɔˈkanɔ] |
 | **kosto** | kOsto | [ˈkɔstɔ] |
+| **krekkano** | krekkAno | [krɛkˈkanɔ] |
 | **kura** | kUra | [ˈkura] |
 | **livo** | lIvo | [ˈliʋɔ] |
 | **livori** | livOri | [liˈʋɔri] |
 | **loko** | lOko | [ˈlɔkɔ] |
 | **mava** | mAva | [ˈmaʋa] |
+| **metokano** | metokAno | [mɛtɔˈkanɔ] |
 | **mnemo** | mnEmo | [ˈmnɛmɔ] |
 | **moga** | mOga | [ˈmɔɡa] |
 | **nami** | nAmi | [ˈnami] |
 | **naro** | nAro | [ˈnarɔ] |
 | **nokto** | nOkto | [ˈnɔktɔ] |
 | **nomo** | nOmo | [ˈnɔmɔ] |
+| **nomokano** | nomokAno | [nɔmɔˈkanɔ] |
 | **pango** | pAngo | [ˈpanɡɔ] |
 | **piu** | pIu | [ˈpiu] |
 | **piupiu** | pIupiu | [ˈpiupiu] |
@@ -168,6 +177,7 @@ a b d e f g h i j k l m n o p q r s t u v x z
 | **stulkano** | stulkAno | [stulˈkanɔ] |
 | **tai** | tAi | [ˈtai] |
 | **tasa** | tAsa | [ˈtasa] |
+| **tasakano** | tasakAno | [tasaˈkanɔ] |
 | **tempo** | tEmpo | [ˈtɛmpɔ] |
 | **tovo** | tOvo | [ˈtɔʋɔ] |
 | **trebkano** | trebkAno | [trɛbˈkanɔ] |

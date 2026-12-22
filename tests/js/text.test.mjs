@@ -142,15 +142,21 @@ test("splitWords gives the tokens of tokenize", () => {
   );
 });
 
-test("readingParts marks the uppercase stressed vowels in lowercase", () => {
-  assert.deepEqual(readingParts("dubatAi"), [
+test("readingParts marks the stressed vowels in the word as it is spelled", () => {
+  assert.deepEqual(readingParts("dubatAi", "dubatai"), [
     { text: "dubat", marked: false },
     { text: "a", marked: true },
     { text: "i", marked: false },
   ]);
-  assert.deepEqual(readingParts("Aau"), [
+  assert.deepEqual(readingParts("Aau", "aau"), [
     { text: "a", marked: true },
     { text: "au", marked: false },
   ]);
-  assert.deepEqual(readingParts("vidi"), [{ text: "vidi", marked: false }]);
+  assert.deepEqual(readingParts("vidi", "vidi"), [{ text: "vidi", marked: false }]);
+  // the capital of a name is not a stress
+  assert.deepEqual(readingParts("ukraIna", "Ukraina"), [
+    { text: "Ukra", marked: false },
+    { text: "i", marked: true },
+    { text: "na", marked: false },
+  ]);
 });

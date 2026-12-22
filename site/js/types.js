@@ -4,7 +4,8 @@
 // `@typedef {import('./types.js').Name} Name`.
 
 /**
- * A piece of a meaning: text, or a Huli word that has a card.
+ * A piece of a meaning or a note: text, or a Huli word that has a card, as it is
+ * shown (`Hou Aro`); normalized, it is the key of the card.
  * @typedef {{t: string} | {w: string}} Run
  */
 
@@ -18,15 +19,16 @@
  * @property {string | null} theme Theme of section 14.
  * @property {number | null} [n] Position of the row in its place, null for a row ordered by the
  *   alphabet (`-` in the dictionary). The page does not use it: `words` come in document order.
- * @property {string | null} [pos] Part of speech: дієслово, стан, іменник… (not used yet).
- * @property {Run[] | null} [note] Comment on the row as text and word runs (not used yet).
- * @property {string[]} [nosuf] Suffixes that do not apply to the word (not used yet).
+ * @property {string | null} [pos] Part of speech: дієслово, стан, іменник, число…
+ * @property {Run[] | null} note Comment on the row; with `nosuf`, why the suffixes do not apply.
+ * @property {string[]} nosuf Suffixes that do not apply to the word.
  */
 
 /**
  * All meanings of one form.
  * @typedef {object} Word
  * @property {string} form Lowercase form, the key of the card (`dubatai`, `lu doke`).
+ * @property {string} spelling The form as the dictionary writes it (`Hou Aro`).
  * @property {string | null} stress Stressed spelling (`dubatAi`); null when not known yet
  *   or for a phrase.
  * @property {string | null} reading Latin reading with stressed vowels in uppercase.
@@ -67,7 +69,7 @@
  * @property {string} id Section number (`11c`); in pronunciation.md `p5`, or
  *   `p-<slug>` for a heading without a number.
  * @property {string} title Plain title.
- * @property {number} line 1-based line of the heading in its file.
+ * @property {string} anchor Anchor of the heading in its file on GitHub.
  * @property {SectionFile} file
  */
 
@@ -100,6 +102,15 @@
  * @property {Record<string, string[]>} mentions Form -> sections where it is bold.
  */
 
+// --- Word card ---
+
+/**
+ * The notes of a word, each once.
+ * @typedef {object} CardNotes
+ * @property {(Run[] | null)[]} meanings Per meaning, the note to show under it.
+ * @property {Run[][]} suffixes Why some suffixes do not apply, one item per reason.
+ */
+
 // --- Search index ---
 
 /**
@@ -111,8 +122,10 @@
  * @property {number} meaning Index of the meaning in the word.
  * @property {string[]} tokens Tokens outside parentheses.
  * @property {string[]} stems Their stems (uk.js), Latin and digit tokens as they are.
+ * @property {(readonly string[])[]} lemmas Dictionary forms of each token (uk.js).
  * @property {string[]} notes Tokens of the notes.
  * @property {string[]} noteStems
+ * @property {(readonly string[])[]} noteLemmas
  */
 
 /**
@@ -129,6 +142,7 @@
  * @property {Map<string, number>} depth Form -> derivation steps from its roots: through
  *   `from` (`iri` 0, `iritai` 1, `iritaista` 2); a fixed phrase is one step above its
  *   deepest word (`rakto boma` 1).
+ * @property {Map<string, string>} numerals Number word (`pos` число) -> its section.
  * @property {MeaningEntry[]} meanings
  * @property {string[][]} sentenceTokens Tokens of each sentence's Huli text.
  * @property {Map<string, number[]>} sentencesByToken Token -> indexes of the sentences
@@ -175,7 +189,7 @@
  * @typedef {object} HomeModel
  * @property {SectionGroup[]} grammar Sections of consolidated_rules.md.
  * @property {SectionInfo[]} pronunciation Sections of pronunciation.md.
- * @property {WordHit[]} particles Words of the theme «Частки», in dictionary order.
+ * @property {WordHit[]} particles Words of the theme «Частки», by the Huli alphabet.
  * @property {SuffixGroup[]} suffixes Suffixes by group, in data order.
  * @property {[string, string[]][]} themes Theme name and forms; the forms without
  *   a theme come last, under `unthemed`, when there are any.
@@ -248,18 +262,22 @@
  * - prefix: forms that start with the query;
  * - sentences: sentences with the query words;
  * - uk-meaning: meanings that are the query;
+ * - uk-root: the root a verb leads to (`побачити`: **vidi**), through a prefix cut off
+ *   or through the derived words whose meanings have the verb;
  * - uk-word / uk-stem / uk-prefix / uk-fuzzy: meanings with every query word, by the
- *   weakest match: the word or its stem; a related stem or an irregular form (uk.js);
+ *   weakest match: the word, its stem or its dictionary form (uk.js); a related stem;
  *   a word starting with it; a stem one letter off;
  * - uk-partial: meanings with only some of the query words;
- * - uk-note: meanings with the words only in a note in parentheses.
+ * - uk-note: meanings with the words only in a note in parentheses;
+ * - uk-bare: meanings with a query word only without its verb prefix (`побачити`: бачити);
+ * - uk-suffix: suffixes, after every word, however they were found.
  * @typedef {{id: "exact" | "suffix" | "prefix", hits: WordHit[], shown: number}
  *   | {id: "similar", hits: SimilarHit[], shown: number}
  *   | {id: "decomposition" | "near", hits: Decomposition[], shown: number}
  *   | {id: "compound", hits: Compound[], shown: number}
  *   | {id: "sentences", hits: SentenceHit[], shown: number}
- *   | {id: "uk-meaning" | "uk-word" | "uk-stem" | "uk-prefix" | "uk-fuzzy" | "uk-partial"
- *      | "uk-note", hits: MeaningHit[], shown: number}} Layer
+ *   | {id: "uk-meaning" | "uk-root" | "uk-word" | "uk-stem" | "uk-prefix" | "uk-fuzzy" | "uk-partial"
+ *      | "uk-note" | "uk-bare" | "uk-suffix", hits: MeaningHit[], shown: number}} Layer
  */
 
 /**
@@ -301,6 +319,8 @@
  * @property {SearchMode} mode
  * @property {Layer[]} layers Non-empty layers in display order.
  * @property {GlossItem[]} gloss Rows of the glosser (mode `gloss` only).
+ * @property {string | null} numbers Section on numbers, when the query is a number made of
+ *   number words or has such a word (`dudek`, `mil nautsent`, `20`).
  */
 
 export {};

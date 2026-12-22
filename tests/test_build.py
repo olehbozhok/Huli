@@ -29,7 +29,7 @@ ENTRIES = (
     Entry("duba", "8", "лежати", theme="Дієслова"),
     Entry("fa", "8a", "змусити когось діяти", theme="Частки"),
     Entry("aau", "11", "біль", "aAu", "Іменники"),
-    Entry("hou aro", "9.text", "стала назва свята, як **rakto boma**"),
+    Entry("Hou Aro", "9.text", "стала назва свята, як **rakto boma**"),
     Entry("dubatai", "11c", "сонний", "dubatAi", "Стани й прикметники", "duba + -tai"),
     Entry("sedau", "11.days", "сьогодні", theme="Час"),
     Entry("hou", "9", "новий", "hOu", "Стани й прикметники", "hou"),
@@ -104,6 +104,14 @@ class WordTest(unittest.TestCase):
         self.assertEqual([w["form"] for w in found], ["-sta", "bomasta", "vemasta"])
         self.assertIsNone(found[1]["meanings"][0]["n"])
 
+    def test_spelling_of_the_dictionary(self) -> None:
+        self.assertEqual(self.words["hou aro"]["spelling"], "Hou Aro")
+        self.assertEqual(self.words["mi"]["spelling"], "mi")
+        rows = [Entry("Ukraina", "1", "Україна", "ukraIna", from_="Ukraina")]
+        [word] = words(rows, linkable_forms(rows))
+        self.assertEqual((word["form"], word["spelling"]), ("ukraina", "Ukraina"))
+        self.assertEqual((word["reading"], word["ipa"]), ("ukraIna", "ukraˈina"))
+
     def test_known_stress(self) -> None:
         word = self.words["dubatai"]
         self.assertEqual(
@@ -138,12 +146,15 @@ class RunsTest(unittest.TestCase):
     def test_bold_form_is_a_word_run(self) -> None:
         self.assertEqual(
             runs("з **Mi** і **thro za aro** та *так*", FORMS),
-            [{"t": "з "}, {"w": "mi"}, {"t": " і thro za aro та так"}],
+            [{"t": "з "}, {"w": "Mi"}, {"t": " і thro za aro та так"}],
         )
 
     def test_plain_text(self) -> None:
         self.assertEqual(runs("я", FORMS), [{"t": "я"}])
         self.assertEqual(runs("**mi**", FORMS), [{"w": "mi"}])
+
+    def test_a_name_has_its_dictionary_spelling(self) -> None:
+        self.assertEqual(runs("**hou aro**", FORMS), [{"w": "Hou Aro"}])
 
 
 class ShortMeaningTest(unittest.TestCase):
@@ -152,6 +163,27 @@ class ShortMeaningTest(unittest.TestCase):
         self.assertEqual(short_meaning("людина (розділ 3c)"), "людина")
         self.assertEqual(short_meaning("дзвін — звук (розділ 8)"), "дзвін")
         self.assertEqual(short_meaning("кожен; з **urra** — усі"), "кожен")
+        self.assertEqual(short_meaning("балакати / розмовляти з кимось"), "балакати")
+        self.assertEqual(
+            short_meaning("позначає приналежність: X + **de** + те, чому X належить"),
+            "позначає приналежність",
+        )
+        self.assertEqual(
+            short_meaning("питальна частка в кінці речення: позначає, що речення — питання."),
+            "питальна частка в кінці речення",
+        )
+
+    def test_quotes_and_parentheses_stay_whole(self) -> None:
+        self.assertEqual(
+            short_meaning("питальне слово «навіщо?» / «з якою метою?»"), "питальне слово «навіщо?»"
+        )
+        self.assertEqual(short_meaning("слово «так: ні / хто»; x"), "слово «так: ні / хто»")
+        long = short_meaning("дуже довге значення з назвою «перше друге третє четверте»")
+        self.assertEqual(long, "дуже довге значення з назвою…")
+        self.assertEqual(
+            short_meaning("(перше друге третє четверте п'яте шосте сьоме)"),
+            "перше друге третє четверте п'яте шосте…",
+        )
 
     def test_markup_and_quotes(self) -> None:
         self.assertEqual(short_meaning("«іноді»"), "іноді")
@@ -162,8 +194,11 @@ class ShortMeaningTest(unittest.TestCase):
         self.assertEqual(short_meaning("(скільки часу) тому; без числа"), "(скільки часу) тому")
 
     def test_long_text_is_cut_after_a_word(self) -> None:
-        result = short_meaning("балакати / розмовляти з кимось / спілкуватися")
-        self.assertEqual(result, "балакати / розмовляти з кимось…")
+        self.assertEqual(
+            short_meaning("дедалі більше хочеться подзвонити в дзвін"),
+            "дедалі більше хочеться подзвонити…",
+            "no preposition at the end",
+        )
         long = short_meaning("стала назва свята «Новий рік», як стала фраза **rakto boma**")
         self.assertLessEqual(len(long), config.SHORT_MEANING_LENGTH)
         self.assertTrue(long.endswith("…"))
@@ -217,11 +252,13 @@ class GroupsTest(unittest.TestCase):
 
 class SentenceTest(unittest.TestCase):
     def found(self, body: str) -> list[tuple[str, str, str]]:
-        return [(s["huli"], s["uk"], s["kind"]) for s in sentences(doc("## 5. Час\n" + body))]
+        return [
+            (s["huli"], s["uk"], s["kind"]) for s in sentences(doc("## 5. Час\n" + body), FORMS)
+        ]
 
     def test_example_with_place(self) -> None:
         result = sentences(
-            doc("# T\n- **Mi** — я\n## 5. Час\n\n- **Mi luma** — Я говорю (саме зараз).")
+            doc("# T\n- **Mi** — я\n## 5. Час\n\n- **Mi luma** — Я говорю (саме зараз)."), FORMS
         )
         self.assertEqual(
             result,
@@ -289,10 +326,44 @@ class SentenceTest(unittest.TestCase):
             [("Mi ven tu kura", "Я знаю.", "example"), ("Vidi do mi!", "Дивись!", "example")],
         )
 
+    def test_a_translation_has_no_more_sentences_than_the_huli_text(self) -> None:
+        self.assertEqual(
+            self.found(
+                "- Назви: **Hou aro boma!** — З роком! Слово пишуть з великої: **Mi es x** — Я.\n"
+                "- **Mi vidi. Har es boma** — Я бачу. Усе добре. Це проза.\n"
+                "- **Par do!** — Вибач! / Вибачте!\n"
+                "- **Mi luma** — Я говорю (зараз. Не завжди)."
+            ),
+            [
+                ("Hou aro boma!", "З роком!", "example"),
+                ("Mi es x", "Я.", "example"),
+                ("Mi vidi. Har es boma", "Я бачу. Усе добре.", "example"),
+                ("Par do!", "Вибач! / Вибачте!", "example"),
+                ("Mi luma", "Я говорю (зараз. Не завжди).", "example"),
+            ],
+        )
+
     def test_patterns_and_formulas_are_not_sentences(self) -> None:
         self.assertEqual(
             self.found("- **na + дієслово** — дія\n- **duba** + **-tai** — x\n- текст **mi** — я"),
             [],
+        )
+
+    def test_a_dictionary_form_alone_is_a_definition(self) -> None:
+        self.assertEqual(
+            self.found(
+                "- **duba** — лежати\n- **Mi urra,** — ми\n- **-tai** — «хочеться»\n"
+                "- **Huli!** — Привіт!\n- **Hou Aro.** — Новий рік.\n- **tai** — x\n"
+                "- **mi duba** — я лежу\n\n"
+                "| Huli | Переклад |\n|---|---|\n| **Huli** | Привіт |"
+            ),
+            [
+                ("Huli!", "Привіт!", "example"),
+                ("Hou Aro.", "Новий рік.", "example"),
+                ("tai", "x", "example"),
+                ("mi duba", "я лежу", "example"),
+                ("Huli", "Привіт", "phrase"),
+            ],
         )
 
     def test_generated_blocks_are_skipped(self) -> None:
@@ -361,13 +432,13 @@ class PronunciationSectionsTest(unittest.TestCase):
         rules = "## 1. Загальні принципи\nТекст.\n## 5. Час\nТекст.\n"
         data = build_data(ENTRIES, rules, pronunciation=PRONUNCIATION, revision="r", source="s/")
         self.assertEqual(
-            [(s["id"], s["file"], s["line"]) for s in data["sections"]],
+            [(s["id"], s["file"], s["anchor"]) for s in data["sections"]],
             [
-                ("1", "rules", 1),
-                ("5", "rules", 3),
-                ("p1", "pronunciation", 3),
-                ("p-про-письмо", "pronunciation", 5),
-                ("p5", "pronunciation", 7),
+                ("1", "rules", "1-загальні-принципи"),
+                ("5", "rules", "5-час"),
+                ("p1", "pronunciation", "1-абетка"),
+                ("p-про-письмо", "pronunciation", "про-письмо"),
+                ("p5", "pronunciation", "5-наголос"),
             ],
         )
         html = build_sections(ENTRIES, rules, "s/", PRONUNCIATION)
@@ -390,7 +461,7 @@ class OutputTest(unittest.TestCase):
         )
         self.assertEqual(
             revision_and_source({"GITHUB_SHA": "02b3d3c0ffee", "GITHUB_REPOSITORY": "o/r"}),
-            ("02b3d3c", "https://github.com/o/r/blob/02b3d3c0ffee/"),
+            ("02b3d3c", "https://github.com/o/r/blob/main/"),
         )
         with self.assertRaises(ValueError):
             revision_and_source({"GITHUB_SERVER_URL": "http://h", "GITHUB_REPOSITORY": "o/r"})
@@ -415,7 +486,8 @@ class OutputTest(unittest.TestCase):
         )
         self.assertEqual(data["schema"], config.DATA_SCHEMA)
         self.assertEqual(
-            data["sections"], [{"id": "2", "title": "Займенники", "line": 1, "file": "rules"}]
+            data["sections"],
+            [{"id": "2", "title": "Займенники", "anchor": "2-займенники", "file": "rules"}],
         )
 
     def test_json_is_deterministic(self) -> None:

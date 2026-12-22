@@ -13,6 +13,7 @@ from huli_dict.build import build_data, build_sections, to_json
 from huli_dict.dictionary import process
 from huli_dict.model import Entry
 from huli_dict.render import renderer
+from huli_dict.suffix_forms import missing_forms
 from tests.html_check import html_problems
 
 
@@ -25,6 +26,9 @@ class RepositoryTest(unittest.TestCase):
     def test_dictionary_is_canonical_and_valid(self) -> None:
         self.assertEqual(self.result.errors, ())
         self.assertEqual(self.result.canonical, self.text)
+
+    def test_no_suffix_form_is_missing(self) -> None:
+        self.assertEqual(missing_forms(self.result.entries), [])
 
     def test_generated_blocks_are_up_to_date(self) -> None:
         render = renderer(self.result.entries)
@@ -116,6 +120,16 @@ class PageDataTest(unittest.TestCase):
             self.assertTrue(sentence["huli"].strip() and sentence["uk"].strip(), sentence)
             self.assertNotIn(" / ", sentence["huli"], sentence)
 
+    def test_short_meanings_are_whole(self) -> None:
+        for word in self.data["words"]:
+            for meaning in word["meanings"]:
+                short = meaning["short"]
+                with self.subTest(form=word["form"], short=short):
+                    self.assertTrue(0 < len(short) <= config.SHORT_MEANING_LENGTH)
+                    self.assertEqual(short.count("«"), short.count("»"))
+                    self.assertEqual(short.count("("), short.count(")"))
+                    self.assertNotRegex(short, r"[,:;/—]…?$")
+
     def test_word_links_lead_to_words(self) -> None:
         forms = {w["form"] for w in self.data["words"]}
         cards = forms | {s["form"] for s in self.data["suffixes"]}
@@ -124,8 +138,8 @@ class PageDataTest(unittest.TestCase):
             for part in word["from"] or []:
                 self.assertIn(part, cards | endings, word["form"])
             for meaning in word["meanings"]:
-                for run in meaning["uk"]:
-                    self.assertIn(run.get("w", next(iter(forms))), cards)
+                for run in [*meaning["uk"], *(meaning["note"] or [])]:
+                    self.assertIn(run.get("w", next(iter(forms))).casefold(), cards)
 
     def test_suffix_groups_are_those_of_section_11d(self) -> None:
         groups = [s["group"] for s in self.data["suffixes"]]

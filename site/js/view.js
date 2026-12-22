@@ -5,6 +5,7 @@
 
 import { SECTION_FILES, formatHash, isHttps, sectionHref, sourceHref, wordHref } from "./route.js";
 import {
+  cardNotes,
   endingOf,
   family,
   homeModel,
@@ -12,11 +13,12 @@ import {
   phrasesWith,
   sectionNav,
   sentencesWith,
+  spellingOf,
   suffixOf,
   suffixWords,
   wordHit,
 } from "./search.js";
-import { readingParts, splitWords, tokenize } from "./text.js";
+import { normalize, readingParts, splitWords, tokenize } from "./text.js";
 
 /** @typedef {import('./types.js').Index} Index */
 /** @typedef {import('./types.js').Word} Word */
@@ -73,14 +75,18 @@ export const TEXT = Object.freeze({
     prefix: "Починається з",
     sentences: "У реченнях",
     "uk-meaning": "Точно",
+    "uk-root": "Найближче слово",
     "uk-word": "Слово є в значенні",
     "uk-stem": "Схоже: та сама основа",
     "uk-prefix": "Схоже: початок слова",
     "uk-fuzzy": "Схоже",
     "uk-partial": "Схоже: не всі слова",
     "uk-note": "Є в примітці",
+    "uk-bare": "Схоже: без префікса",
+    "uk-suffix": "Суфікси",
   }),
   gloss: "По словах",
+  numbers: "Як складають числа",
   glossOr: "або: ",
   guess: "?",
   guessTitle: "непевно: найближче схоже",
@@ -99,10 +105,11 @@ export const TEXT = Object.freeze({
   section: (/** @type {string} */ id) => `розділ ${id}`,
   from: "Утворено від",
   family: "Родина слова",
-  familySimilar: "Схожі за формою (зв'язок у словнику не записано)",
+  familySimilar: "Схожі за формою",
   phrases: "У сполуках",
   mentions: "Згадано в розділах",
   sentencesTitle: "Речення",
+  noSuffixes: "Які суфікси не додають",
   suffixSection: "Розділ",
   suffixWords: "Слова з цим суфіксом",
   ending: (/** @type {string} */ id) => `закінчення, розділ ${id}`,
@@ -168,12 +175,13 @@ export function el(tag, options = {}, children = []) {
 }
 
 /**
- * A link to a form's card.
- * @param {string} form
+ * A link to a form's card, in the dictionary's spelling.
+ * @param {Index} index
+ * @param {string} form Normalized form.
  * @returns {HTMLAnchorElement}
  */
-function wordLink(form) {
-  return el("a", { href: wordHref(form), lang: HULI }, [form]);
+function wordLink(index, form) {
+  return el("a", { href: wordHref(form), lang: HULI }, [spellingOf(index, form)]);
 }
 
 /**
@@ -195,7 +203,7 @@ function sectionLink(id, label = TEXT.section(id)) {
  */
 function partLink(index, part) {
   const ending = endingOf(index, part);
-  if (!ending) return wordLink(part);
+  if (!ending) return wordLink(index, part);
   return el(
     "a",
     { href: sectionHref(ending.section), lang: HULI, title: TEXT.ending(ending.section) },
@@ -300,20 +308,23 @@ function inParentheses(shorts) {
 
 /**
  * `form — short; short` as a list item.
+ * @param {Index} index
  * @param {WordHit} hit
  * @returns {HTMLLIElement}
  */
-function hitItem(hit) {
-  return el("li", {}, [wordLink(hit.form), ...dash(hit.shorts)]);
+function hitItem(index, hit) {
+  return el("li", {}, [wordLink(index, hit.form), ...dash(hit.shorts)]);
 }
 
 /**
- * A meaning as text with links for its Huli words.
+ * A meaning or a note as text with links for its Huli words.
  * @param {Run[]} runs
  * @returns {Child[]}
  */
 function runNodes(runs) {
-  return runs.map((run) => ("w" in run ? wordLink(run.w) : run.t));
+  return runs.map((run) =>
+    "w" in run ? el("a", { href: wordHref(normalize(run.w)), lang: HULI }, [run.w]) : run.t,
+  );
 }
 
 /**
@@ -399,12 +410,15 @@ function sentenceList(index, hits, terms, shown) {
 
 /**
  * Forms: the first `shown`, then a button for the rest.
+ * @param {Index} index
  * @param {WordHit[]} hits
  * @param {number} shown
  * @returns {HTMLElement}
  */
-function hitList(hits, shown) {
-  return revealList(el("ul", { className: "hits" }), hits, shown, hitItem, TEXT.moreWords);
+function hitList(index, hits, shown) {
+  /** @param {WordHit} hit */
+  const item = (hit) => hitItem(index, hit);
+  return revealList(el("ul", { className: "hits" }), hits, shown, item, TEXT.moreWords);
 }
 
 /**
@@ -418,9 +432,9 @@ function decompositionView(index, d) {
   const whole = d.steps[d.steps.length - 1].form;
   const lines = [
     el("li", {}, [
-      el("span", { lang: HULI }, [whole]),
+      el("span", { lang: HULI }, [spellingOf(index, whole)]),
       " = ",
-      wordLink(d.base.form),
+      wordLink(index, d.base.form),
       inParentheses(d.base.shorts),
       ...d.suffixes.flatMap((s) => [" + ", partLink(index, s)]),
     ]),
@@ -429,7 +443,7 @@ function decompositionView(index, d) {
     if (!step.known) return;
     lines.push(
       el("li", {}, [
-        wordLink(step.form),
+        wordLink(index, step.form),
         inParentheses(step.shorts),
         ...d.suffixes.slice(k + 1).flatMap((s) => [" + ", partLink(index, s)]),
       ]),
@@ -440,12 +454,13 @@ function decompositionView(index, d) {
 
 /**
  * `du (2) + dek (10)`.
+ * @param {Index} index
  * @param {WordHit[]} parts
  * @returns {Child[]}
  */
-function compoundParts(parts) {
+function compoundParts(index, parts) {
   return joined(
-    parts.map((p) => el("span", {}, [wordLink(p.form), inParentheses(p.shorts)])),
+    parts.map((p) => el("span", {}, [wordLink(index, p.form), inParentheses(p.shorts)])),
     " + ",
   );
 }
@@ -480,8 +495,9 @@ export function renderResult(container, index, result) {
   if (result.mode === "meaning" && result.layers.length === 0) {
     content.push(sentenceWithWord(TEXT.nothingFor(result.query)));
   }
+  if (result.mode === "meaning") content.push(numbersNote(index, result));
   if (result.gloss.length) {
-    content.push(group(TEXT.gloss, [glossView(index, result.gloss)]));
+    content.push(group(TEXT.gloss, [glossView(index, result.gloss), numbersNote(index, result)]));
   }
   for (const layer of result.layers) content.push(layerView(index, result, layer));
   const empty =
@@ -490,6 +506,16 @@ export function renderResult(container, index, result) {
   if (empty) content.push(el("p", {}, [el("a", { href: "#" }, [TEXT.browse])]));
   fill(container, content);
   return title;
+}
+
+/**
+ * `Як складають числа: 10a. Числа` for a compound number, or nothing.
+ * @param {Index} index
+ * @param {SearchResult} result
+ * @returns {Child}
+ */
+function numbersNote(index, { numbers }) {
+  return numbers && el("p", {}, [`${TEXT.numbers}: `, sectionTitled(index, numbers)]);
 }
 
 /**
@@ -514,10 +540,11 @@ function layerView(index, result, layer) {
       );
     case "compound": {
       /** @param {Compound} hit */
-      const item = (hit) => el("li", {}, compoundParts(hit.parts));
+      const item = (hit) => el("li", {}, compoundParts(index, hit.parts));
       const list = el("ul", { className: "hits" });
       return group(TEXT.layers.compound, [
         revealList(list, layer.hits, layer.shown, item, TEXT.moreWords),
+        numbersNote(index, result),
       ]);
     }
     case "sentences":
@@ -525,7 +552,7 @@ function layerView(index, result, layer) {
         sentenceList(index, layer.hits, result.terms, layer.shown),
       ]);
     default:
-      return group(TEXT.layers[layer.id], [hitList(layer.hits, layer.shown)]);
+      return group(TEXT.layers[layer.id], [hitList(index, layer.hits, layer.shown)]);
   }
 }
 
@@ -539,11 +566,11 @@ function layerView(index, result, layer) {
  */
 function glossFound(index, row, compact) {
   const meaning = compact ? [inParentheses(row.shorts)] : dash(row.shorts);
-  if (row.match === "compound") return [...compoundParts(row.parts), guessMark()];
+  if (row.match === "compound") return [...compoundParts(index, row.parts), guessMark()];
   if (row.form === null) return [el("span", { lang: HULI, className: "said" }, [row.text])];
   const guess = row.match === "similar" || row.match === "near" ? guessMark() : null;
   const suffixes = row.suffixes.flatMap((s) => [" + ", partLink(index, s)]);
-  return [wordLink(row.form), guess, ...suffixes, ...meaning];
+  return [wordLink(index, row.form), guess, ...suffixes, ...meaning];
 }
 
 /**
@@ -588,7 +615,7 @@ function glossView(index, rows) {
 export function renderWord(container, index, form) {
   const word = index.words.get(form);
   const suffix = suffixOf(index, form);
-  const title = heading("h1", [form], { lang: HULI });
+  const title = heading("h1", [spellingOf(index, form)], { lang: HULI });
   if (!word && !suffix) {
     fill(container, [
       title,
@@ -625,7 +652,7 @@ export function renderWord(container, index, form) {
 function formsSection(index, caption, forms) {
   if (!forms.length) return null;
   const hits = forms.map((f) => wordHit(index, f) ?? { form: f, shorts: [] });
-  return el("section", {}, [el("h2", {}, [caption]), hitList(hits, hits.length)]);
+  return el("section", {}, [el("h2", {}, [caption]), hitList(index, hits, hits.length)]);
 }
 
 /**
@@ -638,7 +665,7 @@ function wordCard(index, word) {
   /** @type {Child[]} */
   const pronunciation = [];
   if (word.reading) {
-    const parts = readingParts(word.reading).map((p) =>
+    const parts = readingParts(word.reading, word.spelling).map((p) =>
       p.marked ? el("strong", { className: "stress" }, [p.text]) : p.text,
     );
     pronunciation.push(el("span", { lang: HULI, className: "reading" }, parts));
@@ -647,18 +674,21 @@ function wordCard(index, word) {
   }
   if (word.ipa) pronunciation.push(el("span", { className: "ipa" }, [`[${word.ipa}]`]));
 
+  const notes = cardNotes(word);
   const meanings = el(
     "ol",
     { className: "meanings" },
-    word.meanings.map((m) =>
-      el("li", {}, [
+    word.meanings.map((m, k) => {
+      const note = notes.meanings[k];
+      return el("li", {}, [
         el("span", {}, runNodes(m.uk)),
+        note ? el("p", { className: "note" }, runNodes(note)) : null,
         el("small", { className: "meta" }, [
           sectionLink(m.section),
           m.theme ? ` · ${m.theme}` : "",
         ]),
-      ]),
-    ),
+      ]);
+    }),
   );
 
   const mentions = mentionsOf(index, word.form);
@@ -684,6 +714,16 @@ function wordCard(index, word) {
         ])
       : null,
     ...sentencesSection(index, word.form),
+    notes.suffixes.length
+      ? el("section", {}, [
+          el("h2", {}, [TEXT.noSuffixes]),
+          el(
+            "ul",
+            { className: "note" },
+            notes.suffixes.map((reason) => el("li", {}, runNodes(reason))),
+          ),
+        ])
+      : null,
   ];
 }
 
@@ -709,7 +749,7 @@ function familySection(index, form) {
           tree.map((node) => familyItem(index, node)),
         ),
     similar.length ? el("h3", {}, [TEXT.familySimilar]) : null,
-    similar.length ? hitList(similar, similar.length) : null,
+    similar.length ? hitList(index, similar, similar.length) : null,
   ]);
 }
 
@@ -721,8 +761,10 @@ function familySection(index, form) {
  */
 function familyItem(index, node) {
   const name = node.current
-    ? el("strong", { lang: HULI, attrs: { "aria-current": "true" } }, [node.form])
-    : wordLink(node.form);
+    ? el("strong", { lang: HULI, attrs: { "aria-current": "true" } }, [
+        spellingOf(index, node.form),
+      ])
+    : wordLink(index, node.form);
   return el("li", {}, [
     name,
     node.from ? " (" : null,
@@ -764,6 +806,7 @@ function suffixWordsView(index, suffix) {
   const forms = suffixWords(index, suffix);
   const body = forms.length
     ? hitList(
+        index,
         forms.map((f) => /** @type {WordHit} */ (wordHit(index, f))),
         forms.length,
       )
@@ -874,7 +917,7 @@ export function renderSection(container, index, id, state) {
     return { heading: title, retry: null };
   }
   const title = heading("h1", [titleOf(nav.section)]);
-  const href = sourceHref(index.data.source, nav.section.line, nav.section.file);
+  const href = sourceHref(index.data.source, nav.section.anchor, nav.section.file);
   const github = isHttps(href)
     ? el(
         "a",
@@ -962,7 +1005,11 @@ export function renderHome(container, index) {
       : null,
     home.particles.length
       ? homeBlock(TEXT.particles, String(home.particles.length), false, [
-          el("ul", { className: "hits" }, home.particles.map(hitItem)),
+          el(
+            "ul",
+            { className: "hits" },
+            home.particles.map((hit) => hitItem(index, hit)),
+          ),
         ])
       : null,
     suffixCount
@@ -978,7 +1025,7 @@ export function renderHome(container, index) {
                 { className: "hits" },
                 g.suffixes.map((s) =>
                   el("li", {}, [
-                    wordLink(s.form),
+                    wordLink(index, s.form),
                     ...(s.section ? [" — ", sectionLink(s.section.id)] : []),
                   ]),
                 ),
@@ -1000,7 +1047,7 @@ export function renderHome(container, index) {
           el(
             "ul",
             { className: "hits" },
-            forms.map((f) => hitItem(wordHit(index, f) ?? { form: f, shorts: [] })),
+            forms.map((f) => hitItem(index, wordHit(index, f) ?? { form: f, shorts: [] })),
           ),
         ]),
       ),

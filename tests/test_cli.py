@@ -21,6 +21,13 @@ CANONICAL = (
     + "mi\t2\t10\tзайменник\tя\t\tЗайменники\tmi\t\t\n"
     + "naro\t8\t10\tдієслово\tмати настрій\tnAro\tДієслова\tnaro\t-kano -tai -pin\t\n"
 )
+INCOMPLETE = (
+    HEADER
+    + "komo\t8\t10\tдієслово\tїсти\tkOmo\tДієслова\tkomo\t\t\n"
+    + "komotai\t11c\t-\tстан\tголодний\tkomotAi\t\tkomo + -tai\t\t\n"
+    + "stul\t8\t20\tдієслово\tсидіти\t\tДієслова\tstul\t-kano -tai\t\n"
+)
+"""Sound rows without some of their suffix forms."""
 MESSY = (
     "uk\thuli\tplace\tstress\ttheme\tfrom\tpos\tnosuf\r\n"
     "мати  настрій\tnaro\t8\tnAro\tДієслова\tnaro\tдієслово\t-kano  -tai -pin\r\n"
@@ -194,30 +201,105 @@ class CliTest(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("not found", out)
 
-    def test_check_filters_narrow_the_todo_report(self) -> None:
+    def write_incomplete(self) -> None:
+        """A sound dictionary with up-to-date blocks and three words that lack 5 forms."""
+        self.write(INCOMPLETE)
+        self.assertEqual(self.run_cli("generate")[0], 0)
+
+    def test_missing_suffix_forms_are_errors_of_check(self) -> None:
+        self.write_incomplete()
+        code, out = self.run_cli("check")
+        self.assertEqual(code, 1, out)
+        self.assertIn(":2: 'komo' lacks suffix forms: komokano, komopin\n    hint: ", out)
+        self.assertIn(":3: 'komotai' lacks suffix forms: komotaista, komotaipin\n", out)
+        self.assertIn(":4: 'stul' lacks suffix forms: stulpin\n", out)
+        self.assertIn("3 rows, 3 errors", out)
+        self.assertNotIn("hidden", out)
+        self.assertNotIn("komopin", out.split("to do: ")[1])
+
+        errors = out.split("\nto do: ")[0]
+        self.assertEqual(self.run_cli("check", "--no-todo"), (1, errors))
+
+    def test_a_row_or_nosuf_settles_a_missing_form(self) -> None:
         self.write(
             HEADER
-            + "komo\t8\t10\tдієслово\tїсти\tkOmo\tДієслова\tkomo\t\t\n"
-            + "komotai\t11c\t-\tстан\tголодний\tkomotAi\t\tkomo + -tai\t\t\n"
             + "stul\t8\t20\tдієслово\tсидіти\t\tДієслова\tstul\t-kano -tai\t\n"
+            + "stulpin\t11\t10\tіменник\tслід\tstulpIn\t\tstul + -pin\t\t\n"
         )
+        self.run_cli("generate")
+        code, out = self.run_cli("check", "--no-todo")
+        self.assertEqual(code, 0, out)
+
+    def test_missing_suffix_forms_do_not_stop_the_other_commands(self) -> None:
+        self.write_incomplete()
+        for command in (("normalize",), ("generate",), ("generate", "--check"), ("build",)):
+            with self.subTest(command=command):
+                code, out = self.run_cli(*command)
+                self.assertEqual(code, 0, out)
+                self.assertNotIn("suffix forms", out)
+
+    def test_check_compares_the_blocks_of_a_dictionary_with_missing_forms(self) -> None:
+        self.write(INCOMPLETE)
+        code, out = self.run_cli("check")
+        self.assertEqual(code, 1, out)
+        self.assertEqual(out.count("generated blocks are out of date"), 2)
+        self.assertIn("3 rows, 5 errors", out)
+
+    def test_check_with_other_errors_still_reports_missing_forms(self) -> None:
+        self.write(INCOMPLETE.replace("\t8\t20\t", "\t99\t20\t"))
+        _, out = self.run_cli("check", "--no-todo")
+        self.assertIn("unknown place '99'", out)
+        self.assertIn("'stul' lacks suffix forms", out)
+
+    def test_check_with_broken_rows_does_not_look_for_missing_forms(self) -> None:
+        self.write(INCOMPLETE + "komopin\t11\n")
+        code, out = self.run_cli("check")
+        self.assertEqual(code, 1, out)
+        self.assertIn("suffix forms not checked, fix the broken rows first", out)
+        self.assertNotIn("lacks suffix forms", out)
+        self.assertIn("3 rows, 1 errors", out)
+
+    def test_filters_narrow_the_print_but_not_the_result_of_check(self) -> None:
+        self.write_incomplete()
+        # (arguments, what is printed of the missing forms, hidden forms)
+        cases: tuple[tuple[tuple[str, ...], list[str], int], ...] = (
+            (("--kind", "suffix-form"), ["komokano, komopin", "komotaista, komotaipin"], 0),
+            (("--suffix=-pin",), ["komopin", "komotaipin", "stulpin"], 2),
+            (("--word", "Komo", "--suffix=-pin"), ["komopin", "komotaipin"], 3),
+            (("--max-depth", "0"), ["komokano, komopin", "stulpin"], 2),
+            (("--kind", "no-pos"), [], 5),
+            (("--suffix", "kano", "--kind", "no-pos"), [], 5),
+        )
+        for args, printed, hidden in cases:
+            with self.subTest(args=args):
+                code, out = self.run_cli("check", *args)
+                self.assertEqual(code, 1, out)
+                self.assertIn("3 rows, 3 errors", out)
+                for forms in printed:
+                    self.assertIn(f"lacks suffix forms: {forms}\n", out)
+                if hidden:
+                    self.assertEqual(out.count("lacks suffix forms"), len(printed))
+                    self.assertIn(f"missing suffix forms hidden by the filters: {hidden}\n", out)
+                else:
+                    self.assertNotIn("hidden", out)
+
+    def test_filters_never_hide_other_errors(self) -> None:
+        self.write(INCOMPLETE.replace("\t8\t20\t", "\t99\t20\t"))
+        code, out = self.run_cli("check", "--word", "komo", "--suffix=-pin")
+        self.assertEqual(code, 1, out)
+        self.assertIn("unknown place '99'", out)
+
+    def test_filters_narrow_the_todo_report(self) -> None:
+        self.write(CANONICAL + "tu\t2\t20\t\tти\t\t\ttu\t\t\n")
         self.run_cli("generate")
         code, out = self.run_cli("check")
         self.assertEqual(code, 0, out)
         total = int(out.split("to do: ")[1].split()[0])
-
-        code, out = self.run_cli("check", "--word", "Komo", "--suffix=-pin")
+        code, out = self.run_cli("check", "--kind", "no-pos")
         self.assertEqual(code, 0, out)
-        self.assertIn(f"to do: 2 of {total}\n", out)
-        self.assertIn(":2: komo -> komopin", out)
-        self.assertIn(":3: komotai -> komotaipin", out)
-        self.assertNotIn("stulpin", out)
-
-        code, out = self.run_cli("check", "--kind", "suffix-form", "--max-depth", "0")
-        self.assertIn(f"to do: 3 of {total}\n", out)
-        self.assertNotIn("komotaipin", out)
-
-        code, out = self.run_cli("check", "--suffix", "kano", "--kind", "no-pos")
+        self.assertIn(f"to do: 1 of {total}\n", out)
+        self.assertIn("tu (4)", out)
+        _, out = self.run_cli("check", "--suffix=-pin")
         self.assertIn(f"to do: 0 of {total}\n", out)
 
     def test_check_filter_usage_errors(self) -> None:
@@ -307,7 +389,7 @@ class BuildTest(unittest.TestCase):
         data = json.loads((self.out / config.DATA_FILE).read_bytes().decode("utf-8"))
         self.assertEqual(
             (data["revision"], data["source"]),
-            ("0123456", "https://github.com/o/r/blob/0123456789abcdef/"),
+            ("0123456", "https://github.com/o/r/blob/main/"),
         )
 
     def test_build_without_site_dir(self) -> None:

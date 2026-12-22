@@ -1,6 +1,7 @@
 import unittest
 
 from huli_dict.markdown import (
+    heading_anchors,
     lines_of,
     plain,
     safe_url,
@@ -186,14 +187,32 @@ class SectionTest(unittest.TestCase):
     )
 
     def test_split_sections(self) -> None:
-        found = [(s.id, s.title, s.line) for s in split_sections(lines_of(self.TEXT))]
+        found = [(s.id, s.title, s.start, s.anchor) for s in split_sections(lines_of(self.TEXT))]
         self.assertEqual(
             found,
             [
-                ("1", "Перший", 4),
-                ("11c", "Словотвір, стан: -tai", 8),
-                ("Без номера", "Без номера", 10),
+                ("1", "Перший", 3, "1-перший"),
+                ("11c", "Словотвір, стан: -tai", 7, "11c-словотвір-стан--tai"),
+                ("Без номера", "Без номера", 9, "без-номера"),
             ],
+        )
+
+    def test_heading_anchors_as_on_github(self) -> None:
+        text = (
+            "# Мова Huli — довідник\nтекст\n## 3c. **ho** — щось, хтось\n### Час\n"
+            "## 11a. Словотвір, річ: **-kano**\n## Час\n### *a_b* [c](d.md) «час?»\n# Час\n"
+        )
+        self.assertEqual(
+            heading_anchors(lines_of(text)),
+            {
+                0: "мова-huli--довідник",
+                2: "3c-ho--щось-хтось",
+                3: "час",
+                4: "11a-словотвір-річ--kano",
+                5: "час-1",
+                6: "a_b-c-час",
+                7: "час-2",
+            },
         )
 
     def test_sections_html_holds_subsections(self) -> None:

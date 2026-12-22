@@ -318,6 +318,18 @@ small {
   margin: 0.25rem 0 0.5rem;
 }
 
+/* Notes: secondary text; a word in it is a tap area of a whole line. */
+.note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.6rem;
+}
+
+.note a {
+  padding: 0.2rem 0;
+}
+
 .notice {
   margin: 1rem 0;
 }

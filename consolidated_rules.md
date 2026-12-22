@@ -249,7 +249,7 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 - **Mi ni na luma** — Я не те щоб зазвичай говорю.
 
 ## 7. Питання
-<!-- generated: table 7 hash=c54b79095f7f -->
+<!-- generated: table 7 hash=51aacbed2f4e -->
 | Частка | Функція |
 |--------|---------|
 | **maa** | питальна частка в кінці речення: позначає, що речення — питання. Ставиться, якщо речення не закінчується питальним словом (зокрема в питаннях «так/ні») |
@@ -258,7 +258,7 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 | **kilko** | питальне слово «скільки?»; перед іменником стоїть як число |
 | **kela** | питальне слово «чому?» |
 | **kika** | питальне слово «навіщо?» / «з якою метою?» |
-| **kee** | питальне слово: окремо — «що?», перед іменником — «який?» |
+| **kee** | питальне слово «що?»; перед іменником — «який?» |
 | **kee lin** | хто? (дослівно «яка людина») |
 | **kee loko** | де? (дослівно «яке місце») |
 | **fro kee loko** | звідки? |
@@ -358,53 +358,53 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 - **Hapo do vidi stulkano ui mi!** — Допоможи мені побачити стілець!
 
 ## 8. Дієслова
-<!-- generated: table 8 hash=8f6e7a8fad39 -->
+<!-- generated: table 8 hash=becc3cb05647 -->
 | Huli | Значення |
 |------|----------|
-| **murr** | чути |
-| **vidi** | бачити |
-| **luma** | говорити / промовляти (сам акт мовлення, співрозмовник не потрібен) |
-| **ka** | балакати / розмовляти з кимось / спілкуватися |
-| **ven** | розуміти / знати |
-| **voli** | хотіти |
-| **iri** | йти; про час — рухатися, наближатися (**tovo**), віддалятися (**fro**) (розділ 11) |
-| **naro** | мати настрій / стан |
-| **stul** | сидіти |
-| **duba** | лежати |
-| **meto** | зустрічати / зустрітися |
 | **aau** | боліти; з **fa** — завдавати болю (комусь) |
-| **lena** | бути десь, перебувати |
-| **es** | бути кимось, чимось або якимось |
-| **ima** | мати, володіти |
-| **treb** | потребувати |
-| **par** | вибачати, прощати |
-| **doke** | дякувати |
-| **hapo** | допомагати; + дієслово — допомагати щось робити |
-| **uri** | ходити в туалет |
-| **kosto** | коштувати |
-| **moga** | могти |
-| **krek** | ламати |
-| **tai** | бажати (того, що не залежить від волі) |
-| **sta** | ставати (набувати нового стану) |
-| **pango** | планувати |
-| **pura** | наповнювати; виконувати |
-| **kura** | жити, проживати життя; іменник — життя |
-| **sabi** | сумувати, сумувати за кимось; іменник — сум |
 | **bemm** | дзвонити в дзвін; іменник — дзвін (звук) |
-| **tasa** | досягати (мети), дістатися (місця) |
-| **gepa** | складати: з'єднувати частини в ціле |
-| **hubu** | любити, кохати; іменник — любов |
 | **blubu** | плакати |
-| **hizumu** | опускатися (вниз; переносно — занепадати) |
+| **doke** | дякувати |
+| **duba** | лежати |
+| **es** | бути кимось, чимось або якимось |
 | **gadu** | рости |
-| **zahu** | забувати |
+| **gepa** | складати: з'єднувати частини в ціле |
+| **hapo** | допомагати; + дієслово — допомагати щось робити |
+| **hizumu** | опускатися (вниз; переносно — занепадати) |
+| **hubu** | любити, кохати; іменник — любов |
+| **ima** | мати, володіти |
+| **iri** | йти; про час — рухатися, наближатися (**tovo**), віддалятися (**fro**) (розділ 11) |
+| **ka** | балакати / розмовляти з кимось / спілкуватися |
 | **komo** | їсти |
-| **nomo** | пити |
 | **konomo** | вживати (їсти й пити) |
-| **tsuku** | творити, виготовляти |
-| **pote** | втрачати |
-| **saka** | жартувати; іменник — жартування |
+| **kosto** | коштувати |
+| **krek** | ламати |
+| **kura** | жити, проживати життя; іменник — життя |
+| **lena** | бути десь, перебувати |
+| **luma** | говорити / промовляти (сам акт мовлення, співрозмовник не потрібен) |
+| **meto** | зустрічати / зустрітися |
 | **mnemo** | пам'ятати; іменник — пам'ять |
+| **moga** | могти |
+| **murr** | чути |
+| **naro** | мати настрій / стан |
+| **nomo** | пити |
+| **pango** | планувати |
+| **par** | вибачати, прощати |
+| **pote** | втрачати |
+| **pura** | наповнювати; виконувати |
+| **sabi** | сумувати, сумувати за кимось; іменник — сум |
+| **saka** | жартувати; іменник — жартування |
+| **sta** | ставати (набувати нового стану) |
+| **stul** | сидіти |
+| **tai** | бажати (того, що не залежить від волі) |
+| **tasa** | досягати (мети), дістатися (місця) |
+| **treb** | потребувати |
+| **tsuku** | творити, виготовляти |
+| **uri** | ходити в туалет |
+| **ven** | розуміти / знати |
+| **vidi** | бачити |
+| **voli** | хотіти |
+| **zahu** | забувати |
 <!-- /generated -->
 
 **lena**, **es**, **ima**, **treb** — чотири окремі слова для різних ролей «бути» і «мати»:
@@ -531,7 +531,7 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 
 **gadu** — рости, збільшуватися: про живе (людина, рослина), частини тіла (нігті, волосся) і переносно (місто, сила):
 - **Bro gadu** — Брат росте.
-- **Grondo gadu** — Місто росте.
+- **Tsume gadu** — Ніготь росте.
 
 **zahu** — забувати: не пам'ятати чогось, а також не зробити чогось через неуважність:
 - **Mi ta zahu nami de bro** — Я забув ім'я брата.
@@ -557,10 +557,11 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 - **Mi ni saka** — Я не жартую.
 - **Sakapin de bro es boma** — Жарт брата хороший.
 
-**mnemo** — пам'ятати. На місці іменника — пам'ять: і сама здатність, і те, що в ній зберігається. «Згадувати» (знову викликати в пам'яті) цим словом не передають:
+**mnemo** — пам'ятати. На місці іменника — пам'ять, здатність пам'ятати; спогад — **mnemopin** (розділ 11f). «Згадувати» (знову викликати в пам'яті) цим словом не передають:
 - **Mi mnemo tu** — Я пам'ятаю тебе.
 - **Mi mnemo nami de bro** — Я пам'ятаю ім'я брата.
 - **Bro ima mnemo boma** — У брата хороша пам'ять.
+- **Mi ima mnemopin boma** — У мене є хороший спогад.
 
 **luma** і **ka**:
 - **Mi luma** — Я говорю (можна й наодинці).
@@ -849,7 +850,7 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 «Усе це» — **to har urra** (розділ 3a). **har ho urra** не вживають: «усе» — це **har urra**.
 
 ## 11. Іменники
-<!-- generated: table 11 hash=3c7d1f7c59ee -->
+<!-- generated: table 11 hash=ef6a383d11e4 -->
 | Huli | Значення |
 |------|----------|
 | **lin** | людина |
@@ -861,17 +862,6 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 | **vindo** | вітер |
 | **stulka** | сідниці |
 | **stulkana** | анус |
-| **stulkano** | стілець (те, на що можна сісти) |
-| **dubakano** | ліжко (те, на чому лежать) |
-| **urikano** | туалет (те, у що ходять у туалет) |
-| **bemmkano** | дзвін (те, у що дзвонять) |
-| **gepakano** | те, що складають, ціле в процесі складання |
-| **hubukano** | те, що люблять (речі, місця, справи) |
-| **imakano** | майно, власність (те, що мають) |
-| **purakano** | посудина, ємність (те, у що наповнюють) |
-| **sabikano** | те, за чим сумують |
-| **trebkano** | потрібне (те, чого потребують) |
-| **volikano** | бажане (те, чого хочуть) |
 | **hare** | година |
 | **minu** | хвилина |
 | **seku** | секунда |
@@ -900,61 +890,6 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 | **rafi** | друг, подруга (без стосунків) |
 | **srafi** | дівчина (партнерка) |
 | **brafi** | хлопець (партнер) |
-| **pangopin** | план (розділ 11f) |
-| **tasapin** | досягнення (розділ 11f) |
-| **bomelapin** | радість (розділ 11f) |
-| **bomelastapin** | наростання радості (розділ 11f) |
-| **zdorpin** | здоров'я (розділ 11f) |
-| **bomapin** | добро, благо (розділ 11f) |
-| **liripin** | цікавість, інтерес (розділ 11f) |
-| **radopin** | готовність (розділ 11f) |
-| **fukopin** | багатство, заможність (розділ 11f) |
-| **juvapin** | молодість (розділ 11f) |
-| **houpin** | новизна (розділ 11f) |
-| **prostopin** | простота (розділ 11f) |
-| **stultaipin** | бажання сісти (розділ 11f) |
-| **uritaipin** | позив у туалет (розділ 11f) |
-| **bemmtaipin** | бажання подзвонити в дзвін (розділ 11f) |
-| **blubutaipin** | бажання плакати (розділ 11f) |
-| **doketaipin** | бажання подякувати (розділ 11f) |
-| **gepataipin** | бажання складати (розділ 11f) |
-| **hapotaipin** | бажання допомогти (розділ 11f) |
-| **hubutaipin** | бажання любити (розділ 11f) |
-| **imataipin** | бажання мати (розділ 11f) |
-| **iritaipin** | бажання йти (розділ 11f) |
-| **kataipin** | бажання побалакати (розділ 11f) |
-| **komotaipin** | голод (розділ 11f) |
-| **konomotaipin** | бажання їсти й пити (розділ 11f) |
-| **krektaipin** | бажання ламати (розділ 11f) |
-| **kurataipin** | бажання жити (розділ 11f) |
-| **lumataipin** | бажання говорити (розділ 11f) |
-| **metotaipin** | бажання зустрітися (розділ 11f) |
-| **murrtaipin** | бажання почути (розділ 11f) |
-| **nomotaipin** | спрага (розділ 11f) |
-| **pangotaipin** | бажання планувати (розділ 11f) |
-| **partaipin** | бажання пробачити (розділ 11f) |
-| **sakataipin** | бажання пожартувати (розділ 11f) |
-| **tasataipin** | бажання досягти (розділ 11f) |
-| **tsukutaipin** | бажання творити (розділ 11f) |
-| **ventaipin** | бажання знати (розділ 11f) |
-| **viditaipin** | бажання побачити (розділ 11f) |
-| **zahutaipin** | бажання забути (розділ 11f) |
-| **gepapin** | складене ціле (розділ 11f) |
-| **sakapin** | жарт (розділ 11f) |
-| **hubupin** | те, що вийшло з любові, її плід (розділ 11f) |
-| **dokepin** | подяка (розділ 11f) |
-| **hapopin** | допомога (розділ 11f) |
-| **iripin** | пройдене (розділ 11f) |
-| **komopin** | з'їдене (розділ 11f) |
-| **konomopin** | вжите (розділ 11f) |
-| **murrpin** | почуте (розділ 11f) |
-| **nomopin** | випите (розділ 11f) |
-| **parpin** | прощення (розділ 11f) |
-| **potepin** | втрачене, втрата (розділ 11f) |
-| **purapin** | наповнене; виконане (розділ 11f) |
-| **tsukupin** | витвір, виріб (розділ 11f) |
-| **venpin** | знання (розділ 11f) |
-| **zahupin** | забуте (розділ 11f) |
 | **kura** | життя (розділ 8) |
 | **sabi** | сум (розділ 8) |
 | **bemm** | дзвін — звук (розділ 8) |
@@ -962,6 +897,94 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 | **saka** | жартування (розділ 8) |
 | **mnemo** | пам'ять (розділ 8) |
 | **varna** | колір |
+| **aaukano** | болюче місце |
+| **bemmkano** | дзвін (те, у що дзвонять) |
+| **bemmpin** | звук, що лишився від дзвону (розділ 11f) |
+| **bemmtaipin** | бажання подзвонити в дзвін (розділ 11f) |
+| **blubupin** | сльози (розділ 11f) |
+| **blubutaipin** | бажання плакати (розділ 11f) |
+| **bomapin** | добро, благо (розділ 11f) |
+| **bomastapin** | покращення (розділ 11f) |
+| **bomelapin** | радість (розділ 11f) |
+| **bomelastapin** | наростання радості (розділ 11f) |
+| **dokekano** | те, за що дякують |
+| **dokepin** | подяка (розділ 11f) |
+| **doketaipin** | бажання подякувати (розділ 11f) |
+| **dubakano** | ліжко (те, на чому лежать) |
+| **fukopin** | багатство, заможність (розділ 11f) |
+| **gepakano** | те, що складають, ціле в процесі складання |
+| **gepapin** | складене ціле (розділ 11f) |
+| **gepataipin** | бажання складати (розділ 11f) |
+| **hapokano** | засіб допомоги (те, чим допомагають) |
+| **hapopin** | допомога (розділ 11f) |
+| **hapotaipin** | бажання допомогти (розділ 11f) |
+| **hizumutaipin** | бажання опуститися, зануритися (розділ 11f) |
+| **houpin** | новизна (розділ 11f) |
+| **houstapin** | оновлення (розділ 11f) |
+| **hubukano** | те, що люблять (речі, місця, справи) |
+| **hubupin** | те, що вийшло з любові, її плід (розділ 11f) |
+| **hubutaipin** | бажання любити (розділ 11f) |
+| **imakano** | майно, власність (те, що мають) |
+| **imataipin** | бажання мати (розділ 11f) |
+| **irikano** | дорога (те, по чому йдуть) |
+| **iripin** | пройдене (розділ 11f) |
+| **iritaipin** | бажання йти (розділ 11f) |
+| **juvapin** | молодість (розділ 11f) |
+| **kapin** | домовленість (розділ 11f) |
+| **kataipin** | бажання побалакати (розділ 11f) |
+| **komokano** | їжа (те, що їдять) |
+| **komopin** | з'їдене (розділ 11f) |
+| **komotaipin** | голод (розділ 11f) |
+| **konomokano** | їжа й напої (те, що вживають) |
+| **konomopin** | вжите (розділ 11f) |
+| **konomotaipin** | бажання їсти й пити (розділ 11f) |
+| **krekkano** | те, що ламають |
+| **krektaipin** | бажання ламати (розділ 11f) |
+| **kurataipin** | бажання жити (розділ 11f) |
+| **liripin** | цікавість, інтерес (розділ 11f) |
+| **lumataipin** | бажання говорити (розділ 11f) |
+| **metokano** | місце зустрічі |
+| **metopin** | знайомство (розділ 11f) |
+| **metotaipin** | бажання зустрітися (розділ 11f) |
+| **mnemopin** | спогад (розділ 11f) |
+| **murrpin** | почуте (розділ 11f) |
+| **murrtaipin** | бажання почути (розділ 11f) |
+| **nomokano** | напій (те, що п'ють) |
+| **nomopin** | випите (розділ 11f) |
+| **nomotaipin** | спрага (розділ 11f) |
+| **pangopin** | план (розділ 11f) |
+| **pangotaipin** | бажання планувати (розділ 11f) |
+| **parpin** | прощення (розділ 11f) |
+| **partaipin** | бажання пробачити (розділ 11f) |
+| **potepin** | втрачене, втрата (розділ 11f) |
+| **prostopin** | простота (розділ 11f) |
+| **prostostapin** | спрощення (розділ 11f) |
+| **purakano** | посудина, ємність (те, у що наповнюють) |
+| **purapin** | наповнене; виконане (розділ 11f) |
+| **purataipin** | бажання наповнити, виконати (розділ 11f) |
+| **radopin** | готовність (розділ 11f) |
+| **sabikano** | те, за чим сумують |
+| **sabitaipin** | меланхолія, бажання посумувати (розділ 11f) |
+| **sakapin** | жарт (розділ 11f) |
+| **sakataipin** | бажання пожартувати (розділ 11f) |
+| **stulkano** | стілець (те, на що можна сісти) |
+| **stultaipin** | бажання сісти (розділ 11f) |
+| **tasakano** | мета (те, чого досягають) |
+| **tasapin** | досягнення (розділ 11f) |
+| **tasataipin** | бажання досягти (розділ 11f) |
+| **trebkano** | потрібне (те, чого потребують) |
+| **tsukupin** | витвір, виріб (розділ 11f) |
+| **tsukutaipin** | бажання творити (розділ 11f) |
+| **urikano** | туалет (те, у що ходять у туалет) |
+| **uritaipin** | позив у туалет (розділ 11f) |
+| **venpin** | знання (розділ 11f) |
+| **ventaipin** | бажання знати (розділ 11f) |
+| **viditaipin** | бажання побачити (розділ 11f) |
+| **volikano** | бажане (те, чого хочуть) |
+| **zahupin** | забуте (розділ 11f) |
+| **zahutaipin** | бажання забути (розділ 11f) |
+| **zdorpin** | здоров'я (розділ 11f) |
+| **zdorstapin** | одужання (розділ 11f) |
 <!-- /generated -->
 
 - **San es mi paro** — Він мій папа.
@@ -1080,6 +1103,7 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 - **Mi naro dubatai** — Мені хочеться спати.
 - **Bro naro stultai** — Братові хочеться сісти.
 - **Tu naro uritai maa?** — Тобі хочеться в туалет?
+- **Mi naro komotai** — Я голодний.
 
 Корінь **tai** (розділ 8) і суфікс **-tai** мають спільний сенс: прагнення поза волею. Від **voli** суфікс відрізняється так:
 - **Mi voli duba** — Я хочу лягти (намір).
@@ -1313,7 +1337,7 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 
 ## 14. Словник за темами
 
-<!-- generated: themes hash=2514f22bbd1e -->
+<!-- generated: themes hash=aa8fa4a69aab -->
 ### Привітання та ввічливість
 - **dakto boma** — добрий день
 - **doke** — дякую
@@ -1346,10 +1370,10 @@ livo, livori, pravo, pravori
 aau, bemm, blubu, doke, duba, es, gadu, gepa, hapo, hizumu, hubu, ima, iri, ka, komo, konomo, kosto, krek, kura, lena, luma, meto, mnemo, moga, murr, naro, nomo, pango, par, pote, pura, sabi, saka, sta, stul, tai, tasa, treb, tsuku, uri, ven, vidi, voli, zahu
 
 ### Стани й прикметники
-balabala, balabalasta, bemmtai, bemmtaista, blubutai, blubutaista, boma, bomasta, bomela, bomelasta, doketai, doketaista, dubatai, dubataista, fuko, fukosta, gepatai, gepataista, hapotai, hapotaista, hou, housta, hubutai, hubutaista, imatai, imataista, iritai, iritaista, juva, juvasta, katai, kataista, komotai, komotaista, konomotai, konomotaista, krektai, krektaista, kuratai, kurataista, liri, lirista, lumatai, lumataista, metotai, metotaista, murrtai, murrtaista, ni bomela, nomotai, nomotaista, pangotai, pangotaista, partai, partaista, prosto, prostosta, rado, radosta, sakatai, sakataista, stultai, stultaista, tasatai, tasataista, tsukutai, tsukutaista, uritai, uritaista, vema, vemasta, ventai, ventaista, viditai, viditaista, zahutai, zahutaista, zdor, zdorsta
+balabala, balabalasta, bemmtai, bemmtaista, blubutai, blubutaista, boma, bomasta, bomela, bomelasta, doketai, doketaista, dubatai, dubataista, fuko, fukosta, gepatai, gepataista, hapotai, hapotaista, hizumutai, hizumutaista, hou, housta, hubutai, hubutaista, imatai, imataista, iritai, iritaista, juva, juvasta, katai, kataista, komotai, komotaista, konomotai, konomotaista, krektai, krektaista, kuratai, kurataista, liri, lirista, lumatai, lumataista, metotai, metotaista, murrtai, murrtaista, ni bomela, nomotai, nomotaista, pangotai, pangotaista, partai, partaista, prosto, prostosta, puratai, purataista, rado, radosta, sabitai, sabitaista, sakatai, sakataista, stultai, stultaista, tasatai, tasataista, tsukutai, tsukutaista, uritai, uritaista, vema, vemasta, ventai, ventaista, viditai, viditaista, zahutai, zahutaista, zdor, zdorsta
 
 ### Іменники
-aau, aaupin, aro, balabalapin, bemm, bemmkano, bemmtaipin, blubutaipin, bomapin, bomelapin, bomelastapin, brafi, bro, bupo, dau, dokepin, doketaipin, dubakano, dubataipin, fukopin, gepakano, gepapin, gepataipin, gova, grondo, hapopin, hapotaipin, hare, houpin, hubu, hubukano, hubupin, hubutaipin, imakano, imataipin, iripin, iritaipin, juvapin, kalsi, kataipin, kisu, komopin, komotaipin, konomopin, konomotaipin, krekpin, krektaipin, kura, kurapin, kurataipin, lin, lin grondo urra, liripin, loko, lumapin, lumataipin, maro, metotaipin, minu, mnemo, murrpin, murrtaipin, nami, naro, nato, nomopin, nomotaipin, pamaro, pangopin, pangotaipin, paro, parpin, partaipin, potepin, prostopin, purakano, purapin, radopin, rafi, sabi, sabikano, saka, sakapin, sakataipin, seku, sondo, sosen, srafi, sro, stulka, stulkana, stulkano, stultaipin, tasapin, tasataipin, tempo, trebkano, tsukupin, tsukutaipin, tsume, urikano, uritaipin, varna, vemapin, venpin, ventaipin, vidipin, viditaipin, vindo, voe, volikano, zahupin, zahutaipin, zdorpin
+aau, aaukano, aaupin, aro, balabalapin, bemm, bemmkano, bemmpin, bemmtaipin, blubupin, blubutaipin, bomapin, bomastapin, bomelapin, bomelastapin, brafi, bro, bupo, dau, dokekano, dokepin, doketaipin, dubakano, dubataipin, fukopin, gepakano, gepapin, gepataipin, gova, grondo, hapokano, hapopin, hapotaipin, hare, hizumutaipin, houpin, houstapin, hubu, hubukano, hubupin, hubutaipin, imakano, imataipin, irikano, iripin, iritaipin, juvapin, kalsi, kapin, kataipin, kisu, komokano, komopin, komotaipin, konomokano, konomopin, konomotaipin, krekkano, krekpin, krektaipin, kura, kurapin, kurataipin, lin, lin grondo urra, liripin, loko, lumapin, lumataipin, maro, metokano, metopin, metotaipin, minu, mnemo, mnemopin, murrpin, murrtaipin, nami, naro, nato, nomokano, nomopin, nomotaipin, pamaro, pangopin, pangotaipin, paro, parpin, partaipin, potepin, prostopin, prostostapin, purakano, purapin, purataipin, radopin, rafi, sabi, sabikano, sabitaipin, saka, sakapin, sakataipin, seku, sondo, sosen, srafi, sro, stulka, stulkana, stulkano, stultaipin, tasakano, tasapin, tasataipin, tempo, trebkano, tsukupin, tsukutaipin, tsume, urikano, uritaipin, varna, vemapin, venpin, ventaipin, vidipin, viditaipin, vindo, voe, volikano, zahupin, zahutaipin, zdorpin, zdorstapin
 
 ### Кількість і множина
 har, mala, mava, urra

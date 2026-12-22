@@ -14,12 +14,9 @@
 
 const KEYS = /** @type {const} */ ({ q: "query", w: "word", s: "section" });
 
-/** The grammar reference. */
-export const RULES_FILE = "consolidated_rules.md";
-
 /** The reference file of each kind of section (SectionInfo.file). */
 export const SECTION_FILES = Object.freeze({
-  rules: RULES_FILE,
+  rules: "consolidated_rules.md",
   pronunciation: "pronunciation.md",
 });
 
@@ -106,12 +103,12 @@ export function isHttps(url) {
 }
 
 /**
- * Link to a line of a reference file on GitHub; `source` ends with a slash.
+ * Link to a heading of a reference file on GitHub; `source` ends with a slash.
  * @param {string} source
- * @param {number} line
- * @param {keyof typeof SECTION_FILES} [file]
+ * @param {string} anchor
+ * @param {keyof typeof SECTION_FILES} file
  * @returns {string}
  */
-export function sourceHref(source, line, file = "rules") {
-  return `${source}${SECTION_FILES[file]}?plain=1#L${line}`;
+export function sourceHref(source, anchor, file) {
+  return `${source}${SECTION_FILES[file]}#${encodeURIComponent(anchor)}`;
 }

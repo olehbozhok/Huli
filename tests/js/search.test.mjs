@@ -6,6 +6,7 @@ import {
   BOUNDS,
   FAMILY_DEPTH,
   buildIndex,
+  cardNotes,
   compounds,
   counts,
   decompose,
@@ -23,6 +24,7 @@ import {
   sentencesWith,
   sentencesWithAll,
   similarLimit,
+  spellingOf,
   splitNotes,
   suffixOf,
   suffixWords,
@@ -37,6 +39,7 @@ function word(form, meanings, from = null) {
   const list = Array.isArray(meanings) ? meanings : [meanings];
   return {
     form,
+    spelling: form,
     stress: null,
     reading: null,
     ipa: null,
@@ -47,6 +50,8 @@ function word(form, meanings, from = null) {
       place: "8",
       section: "8",
       theme: null,
+      note: null,
+      nosuf: [],
     })),
   };
 }
@@ -423,7 +428,7 @@ test("Ukrainian: within a layer a base comes before the words made from it", () 
   assert.deepEqual(local.depth.get("iri"), 0);
   assert.deepEqual(local.depth.get("iritai"), 1);
   assert.deepEqual(local.depth.get("iritaista"), 2);
-  assert.deepEqual(forms(search(local, "йду"), "uk-stem"), ["iri", "iritai", "iritaista"]);
+  assert.deepEqual(forms(search(local, "йду"), "uk-word"), ["iri", "iritai", "iritaista"]);
 });
 
 test("a fixed phrase is one derivation step above its deepest word", () => {
@@ -503,9 +508,124 @@ test("Ukrainian: irregular forms reach their dictionary form", () => {
   assert.deepEqual(layerOf(search(index, "люди"), "uk-meaning")?.hits, [
     { form: "lin", shorts: ["людина"], meanings: [0] },
   ]);
-  // in a longer meaning it ranks as a related stem
+  // in a longer meaning it ranks as the word
   const kon = buildIndex({ ...DATA, words: [word("lino", "людина взагалі")] });
-  assert.deepEqual(forms(search(kon, "людей"), "uk-stem"), ["lino"]);
+  assert.deepEqual(forms(search(kon, "людей"), "uk-word"), ["lino"]);
+  // another form of the same word in the meaning is related
+  const eat = buildIndex({ ...DATA, words: [word("food", "те, що їдять")] });
+  for (const query of ["їм", "їсти"]) {
+    assert.deepEqual(forms(search(eat, query), "uk-stem"), ["food"], query);
+  }
+});
+
+test("Ukrainian: a verb prefix is cut off only before an infinitive", () => {
+  const local = buildIndex({
+    ...DATA,
+    words: [
+      word("eat", "їсти"),
+      word("wish", "хочеться поїсти", ["eat", "-tai"]),
+      word("bye", "привіт (до поїсти)"),
+      word("sorry", "виїсти"),
+      word("hour", "года"),
+    ],
+  });
+  /** @param {string} query */
+  const layers = (query) => {
+    const result = search(local, query);
+    return result.layers.map((l) => [l.id, forms(result, l.id)]);
+  };
+  assert.deepEqual(layers("поїсти"), [
+    ["uk-root", ["eat"]], // the root of wish, which has the verb itself
+    ["uk-word", ["wish"]],
+    ["uk-note", ["bye"]],
+  ]);
+  assert.deepEqual(layers("виїсти"), [["uk-meaning", ["sorry"]]]); // a base has the word
+  assert.deepEqual(forms(search(local, "погода"), "uk-bare"), []); // a noun
+  // with all the words, but one of them only without its prefix
+  assert.deepEqual(forms(search(local, "привіт поїсти"), "uk-bare"), ["eat"]);
+});
+
+test("Ukrainian: the root a verb leads to comes after the exact meanings", () => {
+  const local = buildIndex({
+    ...DATA,
+    words: [
+      word("see", "бачити"),
+      word("sorry", "вибачати, x"),
+      word("sorrytai", "хочеться пробачити", ["sorry", "-tai"]),
+      word("sorrytaipin", "бажання пробачити", ["sorrytai", "-pin"]),
+      word("sit", "сидіти"),
+      word("sittai", "хочеться сісти", ["sit", "-tai"]),
+      word("lie", "лежати"),
+      word("lietai", "сонний", ["lie", "-tai"]),
+      word("lietaista", "більше хочеться спати", ["lietai", "-sta"]),
+      word("good", "добре"),
+      word("goodsta", "кращати, x", ["good", "-sta"]),
+      word("mean", "залежить, y"),
+      word("break", "ламати"),
+      word("breakpin", "злам, уламок", ["break", "-pin"]),
+    ],
+  });
+  /** @param {string} query */
+  const layers = (query) => {
+    const result = search(local, query);
+    return result.layers.map((l) => [l.id, forms(result, l.id)]);
+  };
+  // no word has the verb itself: a whole meaning without the prefix
+  assert.deepEqual(layers("розламати"), [["uk-root", ["break"]]]);
+  // the derived words name another root than the prefix does
+  const other = buildIndex({ ...local.data, words: local.data.words.slice(0, 4) });
+  assert.equal(search(other, "пробачать").layers[0].id, "uk-root");
+  assert.deepEqual(forms(search(other, "пробачать"), "uk-root"), ["sorry"]);
+  assert.ok(!search(other, "пробачать").layers.some((l) => l.id === "uk-bare"));
+  // no prefix to cut: the root of the word made right from it
+  assert.deepEqual(layers("сісти"), [
+    ["uk-root", ["sit"]],
+    ["uk-word", ["sittai"]],
+  ]);
+  assert.deepEqual(layers("спати"), [["uk-word", ["lietaista"]]]); // two steps from lie
+  assert.deepEqual(layers("кращати"), [["uk-word", ["goodsta"]]]); // the root is no verb
+  // a noun, and a verb some root has itself
+  assert.deepEqual(layers("злам")[0], ["uk-word", ["breakpin"]]);
+  assert.deepEqual(layers("залежить"), [["uk-word", ["mean"]]]);
+});
+
+test("Ukrainian: a verb is not the noun with its stem", () => {
+  const local = buildIndex({ ...DATA, words: [word("joke", "жарт"), word("kid", "жартувати, x")] });
+  assert.deepEqual(forms(search(local, "жартую"), "uk-meaning"), []);
+  assert.deepEqual(forms(search(local, "жартую"), "uk-word"), ["joke", "kid"]);
+  assert.deepEqual(forms(search(local, "жарту"), "uk-meaning"), ["joke"]);
+});
+
+test("Ukrainian: suffixes come last, or alone", () => {
+  const local = buildIndex({
+    ...DATA,
+    words: [word("-tai", "стан"), word("naro", "мати стан"), word("x", "річ (у стані)")],
+  });
+  const result = search(local, "стан");
+  assert.deepEqual(ids(result), ["uk-word", "uk-note", "uk-suffix"]);
+  assert.deepEqual(forms(result, "uk-suffix"), ["-tai"]);
+  // a suffix with all the words does not hide the words with some of them
+  const alone = buildIndex({ ...DATA, words: [word("-tai", "стан дії")] });
+  assert.deepEqual(ids(search(alone, "стан")), ["uk-suffix"]);
+});
+
+test("numbers: a compound number names the section, by the part of speech", () => {
+  /** @param {string} form @param {string} uk @param {string} section */
+  const numeral = (form, uk, section) => {
+    const w = word(form, uk);
+    return { ...w, meanings: w.meanings.map((m) => ({ ...m, section, pos: "число" })) };
+  };
+  const local = buildIndex({
+    ...DATA,
+    words: [numeral("tu", "2", "77"), numeral("ten", "10", "77"), word("kat", "кіт")],
+  });
+  for (const query of ["tuten", "tu ten", "tuten kat", "ten tua", "20"]) {
+    assert.equal(search(local, query).numbers, "77", query);
+  }
+  for (const query of ["tu", "katten", "tu kat", "10", "кіт"]) {
+    assert.equal(search(local, query).numbers, null, query);
+  }
+  assert.equal(search(index, "dudek").numbers, null); // no word here is marked as a number
 });
 
 test("Ukrainian: a one-word meaning that is the query word in another form is exact", () => {
@@ -693,7 +813,7 @@ test("card helpers: derived forms, suffix words, phrases, sentences, mentions", 
 
 test("home: rules grouped by number, lettered ones under their number", () => {
   /** @type {(id: string) => import('../../site/js/types.js').SectionInfo} */
-  const s = (id) => ({ id, title: id, line: 1, file: "rules" });
+  const s = (id) => ({ id, title: id, anchor: "a", file: "rules" });
   const ids = (/** @type {string[]} */ list) =>
     groupSections(list.map(s)).map((g) => [g.section.id, g.subsections.map((x) => x.id)]);
   assert.deepEqual(ids(["1", "3", "3a", "3b", "4", "10", "10a", "11"]), [
@@ -716,15 +836,15 @@ test("home: grammar, pronunciation, particles, suffixes and themes", () => {
     ...DATA,
     words: [word("fa", "змусити"), word("bi", "без виконавця"), word("mi", "я")],
     themes: [
-      { name: "Частки", words: ["bi", "fa"] },
+      { name: "Частки", words: ["bi", "fa", "zz"] },
       { name: "Займенники", words: ["mi"] },
     ],
     unthemed: ["mi urra"],
     sections: [
-      { id: "8", title: "Дієслова", line: 1, file: "rules" },
-      { id: "8a", title: "Частка fa", line: 5, file: "rules" },
-      { id: "11c", title: "Словотвір, стан: -tai", line: 9, file: "rules" },
-      { id: "p5", title: "Наголос", line: 3, file: "pronunciation" },
+      { id: "8", title: "Дієслова", anchor: "a", file: "rules" },
+      { id: "8a", title: "Частка fa", anchor: "b", file: "rules" },
+      { id: "11c", title: "Словотвір, стан: -tai", anchor: "c", file: "rules" },
+      { id: "p5", title: "Наголос", anchor: "d", file: "pronunciation" },
     ],
     suffixes: [
       { form: "-tai", section: "11c", group: "Стан" },
@@ -744,10 +864,10 @@ test("home: grammar, pronunciation, particles, suffixes and themes", () => {
     model.pronunciation.map((x) => x.id),
     ["p5"],
   );
-  // particles in dictionary order, not theme order
+  // particles in the order of their theme (by the alphabet), not of the words
   assert.deepEqual(model.particles, [
-    { form: "fa", shorts: ["змусити"] },
     { form: "bi", shorts: ["без виконавця"] },
+    { form: "fa", shorts: ["змусити"] },
   ]);
   assert.deepEqual(
     model.suffixes.map((g) => [g.name, g.suffixes.map((x) => [x.form, x.section?.id ?? null])]),
@@ -768,6 +888,66 @@ test("home: grammar, pronunciation, particles, suffixes and themes", () => {
   );
 });
 
+test("spellingOf gives the dictionary's spelling, whatever the case of the query", () => {
+  const names = buildIndex({ ...DATA, words: [{ ...word("hou aro", "x"), spelling: "Hou Aro" }] });
+  assert.equal(spellingOf(names, "hou aro"), "Hou Aro");
+  assert.equal(spellingOf(names, "zuzu"), "zuzu");
+  for (const query of ["Hou Aro", "hou aro", "HOU ARO"]) {
+    assert.equal(search(names, query).gloss[0].form, "hou aro", query);
+  }
+});
+
+/**
+ * A word with a note and `nosuf` per meaning.
+ * @param {{note: import('../../site/js/types.js').Run[] | null, nosuf?: string[]}[]} rows
+ */
+function noted(rows) {
+  const base = word("x", "y");
+  const meanings = rows.map((r) => ({ ...base.meanings[0], nosuf: [], ...r }));
+  return { ...base, meanings };
+}
+
+test("cardNotes: a note stays under its meaning, a shared one only under the first", () => {
+  const note = [{ t: "сам " }, { w: "hubu" }];
+  const other = [{ t: "інша" }];
+  assert.deepEqual(cardNotes(noted([{ note }, { note: null }, { note }, { note: other }])), {
+    meanings: [note, null, null, other],
+    suffixes: [],
+  });
+});
+
+test("cardNotes: a note with nosuf explains the suffixes, one item per reason", () => {
+  const note = [
+    { w: "-tai" },
+    { t: " не додають: a; b — " },
+    { w: "xpin" },
+    { t: "; " },
+    { w: "-kano" },
+    { t: " і " },
+    { w: "-pin" },
+    { t: " не додають: c; сказане — " },
+    { w: "xx" },
+  ];
+  const nosuf = ["-kano", "-tai", "-pin"];
+  assert.deepEqual(
+    cardNotes(
+      noted([
+        { note, nosuf },
+        { note, nosuf },
+      ]),
+    ),
+    {
+      meanings: [null, null],
+      suffixes: [[{ w: "-tai" }, { t: " не додають: a; b — " }, { w: "xpin" }], note.slice(4)],
+    },
+  );
+  assert.deepEqual(
+    cardNotes(noted([{ note: null, nosuf: ["-pin", "-sta"] }])).suffixes,
+    [[{ w: "-pin" }], [{ w: "-sta" }]],
+    "without a note",
+  );
+});
+
 test("view helpers: counts for the status line", () => {
   assert.deepEqual(counts(search(index, "vidi")), { words: 1, sentences: 7 });
   const glossed = search(index, "mi vidi stulkano");
@@ -780,10 +960,10 @@ test("view helpers: counts for the status line", () => {
 test("view helpers: section neighbours and suffix records", () => {
   /** @type {import('../../site/js/types.js').SectionInfo[]} */
   const sections = [
-    { id: "1", title: "A", line: 1, file: "rules" },
-    { id: "2", title: "B", line: 9, file: "rules" },
-    { id: "2a", title: "C", line: 20, file: "rules" },
-    { id: "p1", title: "D", line: 11, file: "pronunciation" },
+    { id: "1", title: "A", anchor: "a", file: "rules" },
+    { id: "2", title: "B", anchor: "c", file: "rules" },
+    { id: "2a", title: "C", anchor: "e", file: "rules" },
+    { id: "p1", title: "D", anchor: "f", file: "pronunciation" },
   ];
   const withSections = buildIndex({ ...DATA, sections });
   assert.deepEqual(sectionNav(withSections, "1"), {

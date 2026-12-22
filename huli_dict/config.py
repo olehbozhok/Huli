@@ -335,7 +335,7 @@ REPOSITORY_URL: Final = "https://github.com/olehbozhok/Huli"
 """Public repository; the page links to the reference there."""
 
 SOURCE_BRANCH: Final = "main"
-"""Branch the page links to when the build does not know its commit (local builds)."""
+"""Branch the page links to: the published page is built from it."""
 
 SITE_DIR: Final = "site"
 """Source files of the page, copied into the build directory."""
@@ -357,9 +357,9 @@ DATA_FILE: Final = "data.json"
 SECTIONS_FILE: Final = "sections.json"
 """HTML of every section of the reference, loaded when a section is first opened."""
 
-DATA_SCHEMA: Final = 2
+DATA_SCHEMA: Final = 3
 """Version of the data.json layout; the page refuses data of another version.
-2: sections carry `file`, and pronunciation.md has sections too."""
+3: sections carry `anchor` instead of `line`, words carry `spelling`."""
 
 RULES_KIND: Final = "rules"
 PRONUNCIATION_KIND: Final = "pronunciation"

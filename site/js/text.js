@@ -205,19 +205,20 @@ export function splitWords(text) {
 }
 
 /**
- * A Latin reading split into pieces, the stressed vowels (written in
- * uppercase: `dubatAi`) marked and shown in lowercase.
+ * A spelling split into pieces, the stressed vowels marked. The reading, letter
+ * for letter the same word, has them in uppercase: `ukraIna` marks the i of `Ukraina`.
  * @param {string} reading
+ * @param {string} spelling
  * @returns {Part[]}
  */
-export function readingParts(reading) {
+export function readingParts(reading, spelling) {
   /** @type {Part[]} */
   const parts = [];
-  for (const ch of reading) {
-    const marked = ch !== ch.toLowerCase();
+  [...spelling].forEach((ch, k) => {
+    const marked = reading[k] !== reading[k].toLowerCase();
     const last = parts[parts.length - 1];
-    if (last && last.marked === marked) last.text += ch.toLowerCase();
-    else parts.push({ text: ch.toLowerCase(), marked });
-  }
+    if (last && last.marked === marked) last.text += ch;
+    else parts.push({ text: ch, marked });
+  });
   return parts;
 }

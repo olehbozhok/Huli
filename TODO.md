@@ -49,3 +49,15 @@ Mi   ta    luma
 1. `huli_validate` — перевірка, чи згенероване речення відповідає граматиці.
 
 Доки словник малий, достатньо довідника для LLM.
+
+## Суфікси: -kano і новий суфікс
+1. **-kano** називає декілька різних речей. Розглянути, чи не розділити його на два суфікси:
+   - місце або річ, на якій, у якій чи з якою роблять дію: **stulkano**, **dubakano**, **urikano**, **bemmkano**, **purakano**, **irikano**, **metokano**, **aaukano**, **hapokano**;
+   - те, на що дія спрямована (що саме їдять, люблять, чого хочуть): **komokano**, **nomokano**, **konomokano**, **gepakano**, **hubukano**, **imakano**, **sabikano**, **trebkano**, **volikano**, **dokekano**, **krekkano**, **tasakano**.
+1. Додати суфікс зі значенням «те, на що дія спрямована». Варіанти звучання (збігів зі словником немає):
+   - **-nan**: komonan, nomonan, volinan, trebnan; від **ven** вийде подвоєне **nn**;
+   - **-jek**: komojek, nomojek, volijek, trebjek;
+   - **-vu**: komovu, nomovu, volivu, trebvu; **hubuvu** і **zahuvu** незручно вимовляти;
+   - **-mono**: komomono, nomomono, volimono, trebmono; **konomomono** важко вимовити.
+1. Наголос нового суфікса: на суфіксі, як у **-pin**, чи інакше.
+1. Коли суфікс обрано: перенести слова другої групи, уточнити визначення **-kano** (розділ 11a), вирішити нові форми для решти дієслів.

@@ -5,12 +5,15 @@ import { test } from "node:test";
 import {
   UK_ENDINGS,
   alternationKey,
+  isInfinitive,
+  isVerbForm,
   UK_LEMMAS,
   lemmas,
   numberVariants,
   stemRelation,
   ukKey,
   ukStem,
+  withoutPrefix,
   wordFuzzyLimit,
 } from "../../site/js/uk.js";
 
@@ -46,7 +49,13 @@ test("ukStem cuts noun, adjective and verb endings, keeping two letters", () => 
     говорити: "говор",
     новим: "нов",
     новий: "нов",
-    сумуються: "сумую",
+    сумуються: "сум", // ся, then the ending
+    спілкується: "спілк",
+    бачив: "бач",
+    лежала: "леж",
+    плануй: "план",
+    забуваю: "заб",
+    стільцем: "стільц",
     стілець: "стілец",
     стільця: "стільц",
     вечора: "вечор",
@@ -65,7 +74,7 @@ test("words of up to three letters are not cut", () => {
 
 test("stemRelation: equal, a long shared start, one letter off", () => {
   assert.equal(stemRelation("бач", "бач"), "equal");
-  assert.equal(stemRelation("я", "я"), null); // a stem has two letters at least
+  assert.equal(stemRelation("ма", "ма"), null); // `мати` is not `мало`
   assert.equal(stemRelation("стіл", "стілец"), "prefix");
   assert.equal(stemRelation("люд", "людин"), null); // too short for a shared start
   assert.equal(stemRelation("про", "простий"), null);
@@ -91,6 +100,36 @@ test("irregular forms map to dictionary forms; a Map, not an object", () => {
   assert.deepEqual(lemmas("бачу"), []);
   for (const key of ["constructor", "__proto__", "toString"]) assert.deepEqual(lemmas(key), []);
   assert.ok(UK_LEMMAS instanceof Map);
+});
+
+test("lemmas by rule: -авати and the future in -тиму", () => {
+  /** @type {[string, string[]][]} */
+  const cases = [
+    ["стаю", ["ставати"]],
+    ["даєш", ["давати"]],
+    ["пізнаю", ["пізнавати"]],
+    ["дізнаюся", ["дізнаватися"]],
+    ["продають", ["продавати"]],
+    ["знаю", ["знати"]], // not «знавати»
+    ["складаю", []], // «складати»: да is no root here
+    ["листаю", []],
+    ["бачитиму", ["бачити"]],
+    ["сміятимуться", ["сміятися"]],
+  ];
+  for (const [form, expected] of cases) assert.deepEqual(lemmas(form), expected, form);
+});
+
+test("verb prefixes, verb endings, infinitives", () => {
+  assert.deepEqual(withoutPrefix("побачити"), ["бачити"]);
+  assert.deepEqual(withoutPrefix("з'їсти"), ["їсти"]);
+  assert.deepEqual(withoutPrefix("підійти").sort(), ["йти", "ійти"].sort());
+  assert.deepEqual(withoutPrefix("бачити"), []);
+  assert.deepEqual(withoutPrefix("перемога"), []); // no verb form
+  assert.deepEqual(withoutPrefix("під"), []); // nothing is left
+  for (const word of ["жартую", "бачила", "сміється"]) assert.ok(isVerbForm(word), word);
+  for (const word of ["жарт", "друзів", "бачу"]) assert.ok(!isVerbForm(word), word);
+  for (const word of ["бачити", "сміятися", "йти"]) assert.ok(isInfinitive(word), word);
+  for (const word of ["бачу", "мета", "ти"]) assert.ok(!isInfinitive(word), word);
 });
 
 test("number words and digits", () => {

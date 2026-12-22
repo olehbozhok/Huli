@@ -45,19 +45,16 @@ test("formatHash round-trips through parseHash", () => {
   assert.equal(sectionHref("11c"), "#s=11c");
 });
 
-test("sourceHref points at a line of the reference", () => {
-  assert.equal(
-    sourceHref("https://github.com/o/r/blob/abc/", 42),
-    "https://github.com/o/r/blob/abc/consolidated_rules.md?plain=1#L42",
-  );
-  assert.equal(
-    sourceHref("https://github.com/o/r/blob/abc/", 81, "pronunciation"),
-    "https://github.com/o/r/blob/abc/pronunciation.md?plain=1#L81",
-  );
+test("sourceHref points at a heading of the rendered reference, encoded", () => {
+  const source = "https://github.com/o/r/blob/main/";
+  const href = sourceHref(source, "11a-словотвір-річ--kano", "rules");
+  assert.match(href, /^[\x21-\x7e]+$/);
+  assert.equal(decodeURI(href), `${source}consolidated_rules.md#11a-словотвір-річ--kano`);
+  assert.equal(sourceHref(source, "p-1", "pronunciation"), `${source}pronunciation.md#p-1`);
 });
 
 test("isHttps accepts only absolute https addresses", () => {
-  assert.equal(isHttps("https://github.com/o/r/blob/x/a.md?plain=1#L3"), true);
+  assert.equal(isHttps("https://github.com/o/r/blob/x/a.md#3"), true);
   for (const url of ["http://github.com/", "javascript:alert(1)", "//evil", "a.md", "", "https:"]) {
     assert.equal(isHttps(url), false, url);
   }

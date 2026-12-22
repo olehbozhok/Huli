@@ -12,6 +12,7 @@ import { fileURLToPath } from "node:url";
 import {
   SCHEMA,
   buildIndex,
+  cardNotes,
   decompose,
   endingOf,
   family,
@@ -20,6 +21,7 @@ import {
   phrasesWith,
   search,
   sentencesWith,
+  spellingOf,
   suffixWords,
 } from "../../site/js/search.js";
 import { normalize } from "../../site/js/text.js";
@@ -245,21 +247,166 @@ test("the alternation and the word fuzzy add no noise to the reviewers' noise qu
     [
       "про",
       [
-        "iri", "prosto", "luma", "par", "kura", "prostopin", "iripin", "parpin", "kurapin",
+        "iri", "prosto", "luma", "par", "kura", "iripin", "parpin", "prostopin", "kurapin",
         "partai", "gepakano", "partaipin", "partaista", "juva", "balabalasta", "lu doke",
       ],
     ],
-    // the word fuzzy adds bupo (note «знак») and dau («доба») after the rest,
-    ["знаю", ["ven", "mava ven", "ventai", "sta ven", "ventaipin", "ventaista", "bupo"]],
+    // a known form of «знати» is no typo of «знак» (bupo); sta ven has «знає», another form
+    ["знаю", ["ven", "mava ven", "ventai", "ventaipin", "ventaista", "sta ven"]],
     ["коли", ["kale"]],
+    // the word fuzzy adds dau («доба») after the rest
     ["добра", ["boma", "bomapin", "rakto boma", "dakto boma", "vekto boma", "nokto boma", "dau"]],
-    // and naro («стан») as similar, before the note hit suun
-    // suffix rows: their meanings start with «стан» as well (-tai, -pin)
-    ["стаю", ["naro", "-tai", "-pin", "suun"]],
   ];
   for (const [query, expected] of unchanged) {
     assert.deepEqual(meaningForms(query), expected, query);
   }
+});
+
+test("a verb with a prefix finds the verb without it", () => {
+  /** @type {[string, string][]} Query, the base verb. */
+  const verbs = [
+    ["побачити", "vidi"],
+    ["побачив", "vidi"],
+    ["поїсти", "komo"],
+    ["поїв", "komo"],
+    ["з'їв", "komo"],
+    ["випити", "nomo"],
+    ["вип'ю", "nomo"],
+    ["заплакати", "blubu"],
+    ["заплачу", "blubu"],
+    ["прийти", "iri"],
+    ["прийшов", "iri"],
+    ["зможу", "moga"],
+    ["створив", "tsuku"],
+  ];
+  for (const [query, form] of verbs) assert.ok(meaningForms(query).includes(form), query);
+  assert.equal(search(index, "випити").layers.at(-1)?.id, "uk-bare");
+  // prettier-ignore
+  const whole = [
+    "дорога", "погода", "людина", "завтра", "перед", "початок", "загадка", "порада", "відомий", "перемога",
+    "вибачати", "забути", "забувати", "перебувати", "допомогти", "наповнювати",
+  ];
+  for (const query of whole) assert.deepEqual(formsIn(search(index, query), "uk-bare"), [], query);
+});
+
+test("a verb leads to its root right after the exact meanings", () => {
+  /** @type {[string, string][]} */
+  const first = [
+    ["побачити", "vidi"],
+    ["побачила", "vidi"],
+    ["почути", "murr"],
+    ["почую", "murr"],
+    ["пожартувати", "saka"],
+    ["подякувати", "doke"],
+    ["поїсти", "komo"],
+    ["випити", "nomo"],
+    ["вип'ю", "nomo"],
+    ["посумувати", "sabi"],
+    ["подзвонити", "bemm"],
+    ["побалакати", "ka"],
+    ["сісти", "stul"],
+    ["дізнатися", "ven"],
+    ["пробачити", "par"],
+    ["пробачать", "par"],
+    ["вибачати", "par"],
+    ["злам", "krekpin"],
+    ["кращати", "bomasta"],
+    ["залежить", "de"],
+    ["спати", "dubataista"],
+    ["подяку", "dokepin"],
+    ["голодний", "komotai"],
+  ];
+  for (const [query, form] of first) assert.equal(meaningForms(query)[0], form, query);
+  for (const query of ["пробачити", "пробачать", "вибачати"]) {
+    assert.ok(!meaningForms(query).includes("vidi"), query);
+  }
+  for (const query of ["погода", "дорога", "завтра", "людина"]) {
+    const { layers } = search(index, query);
+    assert.ok(!layers.some((l) => l.id === "uk-root" || l.id === "uk-bare"), query);
+  }
+});
+
+test("ставати in every tense; verbs in the past, the future and the imperative", () => {
+  for (const query of ["стаю", "стаєш", "стає", "стають", "стану", "став", "стала", "стати"]) {
+    assert.deepEqual(formsIn(search(index, query), "uk-meaning"), ["sta"], query);
+  }
+  /** @type {[string, string][]} */
+  const first = [
+    ["знаю", "ven"],
+    ["знала", "ven"],
+    ["бачив", "vidi"],
+    ["бачила", "vidi"],
+    ["бачитиму", "vidi"],
+    ["лежала", "duba"],
+    ["їв", "komo"],
+    ["їстиму", "komo"],
+    ["пив", "nomo"],
+    ["чула", "murr"],
+    ["був", "lena"],
+    ["мала", "ima"],
+    ["маєш", "ima"],
+    ["мало", "mala"],
+    ["йшов", "iri"],
+    ["піду", "iri"],
+    ["люблю", "hubu"],
+    ["росте", "gadu"],
+    ["забув", "zahu"],
+    ["вибач", "par"],
+    ["пробачте", "par"],
+    ["допоможи", "hapo"],
+    ["спілкуюся", "ka"],
+    ["жартую", "saka"],
+    ["дякуємо", "doke"],
+    ["мети", "tasakano"],
+    ["імені", "nami"],
+    ["ранку", "rakto"],
+    ["дівчат", "srafi"],
+    ["стільцем", "stulkano"],
+    ["їжу", "komokano"],
+    ["готові", "rado"],
+  ];
+  for (const [query, form] of first) assert.equal(meaningForms(query)[0], form, query);
+});
+
+test("suffixes come after every word in the search by meaning", () => {
+  for (const query of ["стан", "дії", "хочеться", "результат", "більше", "те", "ознаки"]) {
+    const forms = meaningForms(query);
+    const at = forms.findIndex((f) => f.startsWith("-"));
+    assert.ok(at > 0, `${query}: ${forms}`);
+    assert.ok(
+      forms.slice(at).every((f) => f.startsWith("-")),
+      `${query}: ${forms}`,
+    );
+  }
+  assert.deepEqual(formsIn(search(index, "мимовільна"), "uk-suffix"), ["-tai"]);
+});
+
+test("compound numbers lead to the section on numbers", () => {
+  // prettier-ignore
+  const numbers = [
+    "dudek", "dudeka", "tritsent", "dudek tri", "dudek tria", "dek unu", "mil nautsent",
+    "Mi vidi dudek tria lin", "20", "1900",
+  ];
+  for (const query of numbers) assert.equal(search(index, query).numbers, "10a", query);
+  assert.ok(sectionNav(index, "10a")?.section.title);
+  for (const query of [
+    "du",
+    "dua",
+    "du lin",
+    "predaudau",
+    "mi vidi",
+    "двадцять",
+    "5",
+    "-pin",
+    "",
+  ]) {
+    assert.equal(search(index, query).numbers, null, query);
+  }
+});
+
+test("a translation has no prose of the reference after it", () => {
+  const found = data.sentences.find((s) => s.huli === "Hou Aro boma!");
+  assert.equal(found?.uk, "З Новим роком!");
 });
 
 test("Ukrainian noise is gone: short stems and section references", () => {
@@ -383,7 +530,9 @@ test("home and sections: both references, navigation within a file", () => {
   assert.ok(home.grammar.find((g) => g.section.id === "3")?.subsections.some((s) => s.id === "3a"));
   assert.ok(home.pronunciation.length > 0);
   assert.ok(home.pronunciation.some((s) => s.id === "p5" && s.title === "Наголос"));
-  assert.ok(home.particles.some((h) => h.form === "fa"));
+  const particles = home.particles.map((h) => h.form);
+  assert.ok(particles.includes("fa"));
+  assert.deepEqual(particles, [...particles].sort());
   assert.deepEqual(
     home.suffixes.map((g) => [g.name, g.suffixes.map((s) => s.form)]),
     [
@@ -398,6 +547,42 @@ test("home and sections: both references, navigation within a file", () => {
   const first = /** @type {NonNullable<ReturnType<typeof sectionNav>>} */ (sectionNav(index, "p1"));
   assert.equal(first.previous, null);
   assert.equal(sectionNav(index, rules[rules.length - 1].id)?.next, null);
+});
+
+test("notes: hubu once under the first meaning, gadu by reason after the rest", () => {
+  /** @param {string} form */
+  const notes = (form) => {
+    const word = index.words.get(form);
+    assert.ok(word, form);
+    return cardNotes(word);
+  };
+  /** @param {import('../../site/js/types.js').Run[]} runs */
+  const text = (runs) => runs.map((r) => ("w" in r ? r.w : r.t)).join("");
+  const hubu = notes("hubu");
+  assert.equal(hubu.meanings.filter((n) => n !== null).length, 1);
+  assert.ok(hubu.meanings[0]?.some((r) => "w" in r && r.w === "hubupin"));
+  assert.deepEqual(hubu.suffixes, []);
+  const gadu = notes("gadu");
+  assert.deepEqual(gadu.meanings, [null]);
+  assert.deepEqual(
+    gadu.suffixes.map((r) => text(r).split(" не додають")[0]),
+    ["-tai", "-kano і -pin"],
+  );
+  for (const word of data.words) {
+    for (const reason of cardNotes(word).suffixes) {
+      assert.ok("w" in reason[0] && reason[0].w.startsWith("-"), word.form);
+    }
+  }
+});
+
+test("names keep the dictionary's spelling", () => {
+  assert.equal(spellingOf(index, "hou aro"), "Hou Aro");
+  assert.equal(spellingOf(index, "ukraina"), "Ukraina");
+  assert.equal(search(index, "HOU aro").gloss[0].form, "hou aro");
+  for (const word of data.words) {
+    assert.equal(normalize(word.spelling), word.form);
+    if (word.reading) assert.equal(word.reading.length, word.spelling.length, word.form);
+  }
 });
 
 test("mu finds no similar words", () => {
