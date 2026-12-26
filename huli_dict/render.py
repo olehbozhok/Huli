@@ -68,13 +68,13 @@ def render_themes(entries: Sequence[Entry]) -> list[str]:
 def in_stress_table(entry: Entry, forms: Container[str]) -> bool:
     """Whether a row's word belongs in the stress table of pronunciation.md.
 
-    The table lists words whose stress no rule gives: every stressed word
-    except those stressed by a rule of pronunciation.md (a doubled vowel; the
-    suffixes -tai, -sta, -pin) and the ordinal numbers, which have a
+    The table lists words whose stress is known and given by no rule: not
+    those stressed by a rule of pronunciation.md (a doubled vowel; the
+    suffixes -tai, -sta, -pin, -nan) and not the ordinal numbers, which have a
     handwritten table of their own. `forms` are the lowercase forms of the
     dictionary, which the suffix rule needs when `from` is empty.
     """
-    if not entry.stress or _is_ordinal(entry):
+    if not entry.known_stress or _is_ordinal(entry):
         return False
     rule = rule_stress(entry.huli, forms, entry.from_)
     return rule is None or stressed_index(rule) != stressed_index(entry.stress)

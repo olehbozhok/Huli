@@ -11,7 +11,7 @@ suffix row) has its own form in `from`, so every chain of `from` values ends
 at a form that refers to itself. An empty value is an error of the dictionary.
 """
 
-from collections.abc import Iterable, Iterator, Mapping, Sequence
+from collections.abc import Collection, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Self
 
@@ -97,6 +97,22 @@ def is_ending(part: str) -> bool:
     return part.casefold() in config.ENDINGS
 
 
+def is_word(form: str) -> bool:
+    """True for a single word of Huli letters: not a phrase, not a suffix."""
+    return bool(form) and all(ch in config.ALPHABET for ch in form.casefold())
+
+
+def likely_formulas(form: str, forms: Iterable[str]) -> list[Formula]:
+    """The formulas a form looks made by: a word of `forms` and known suffixes.
+
+    The likeness may be accidental, so a human decides. Phrases and suffix
+    rows are not derived by a rule and give none.
+    """
+    if not is_word(form):
+        return []
+    return suffix_formulas(form.casefold(), forms, config.KNOWN_SUFFIXES)
+
+
 def suffix_formulas(form: str, forms: Iterable[str], suffixes: Iterable[str]) -> list[Formula]:
     """One-step formulas `word + -suffix ...` that spell `form`, nearest existing word first.
 
@@ -120,6 +136,19 @@ def suffix_formulas(form: str, forms: Iterable[str], suffixes: Iterable[str]) ->
             else:
                 stack.append((stem, chain))
     return sorted(found, key=lambda f: (len(f.parts), str(f)))
+
+
+def shorter_step(formula: Formula, forms: Collection[str]) -> Formula | None:
+    """The formula from the nearest word of `forms` that this one skips, None if it skips none.
+
+    With `komotai` in the dictionary `komo + -tai + -sta` is `komotai + -sta`.
+    """
+    affixes = formula.affixes
+    for count in range(len(affixes) - 1, 0, -1):
+        middle = Formula((formula.base, *affixes[:count])).spelled()
+        if middle in forms:
+            return Formula((middle, *affixes[count:]))
+    return None
 
 
 def formulas(entries: Iterable[Entry]) -> dict[str, Formula]:

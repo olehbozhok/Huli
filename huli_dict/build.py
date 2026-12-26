@@ -270,7 +270,7 @@ def words(entries: Sequence[Entry], forms: Mapping[str, str]) -> list[Word]:
     groups: dict[str, list[Entry]] = {}
     for e in document_order(entries):
         groups.setdefault(e.form, []).append(e)
-    stresses = {form: rows[0].stress for form, rows in groups.items() if rows[0].stress}
+    stresses = {form: rows[0].known_stress for form, rows in groups.items() if rows[0].known_stress}
     result: list[Word] = []
     for form, rows in groups.items():
         first = rows[0]
@@ -295,7 +295,7 @@ def _pronunciation(
     """Stress, Latin reading and IPA of a form.
 
     A word of one syllable needs no stress mark: its stress is the word. A
-    word of several syllables without a stress gets None for stress and
+    word of several syllables without a known stress gets None for stress and
     reading, and IPA without a stress mark. A fixed phrase has no stress and
     reading of its own; its IPA joins the IPA of its words, stressed where the
     dictionary knows the stress. IPA is None for a letter without a sound.
@@ -304,8 +304,8 @@ def _pronunciation(
     try:
         if entry.is_multiword:
             return None, None, phrase_ipa([stresses.get(w, w) for w in form.split()])
-        if entry.stress:
-            return entry.stress, reading(entry.stress), ipa(entry.stress)
+        if stress := entry.known_stress:
+            return stress, reading(stress), ipa(stress)
         if syllable_count(form) < 2:
             return form, form, ipa(form)
         return None, None, ipa(form)

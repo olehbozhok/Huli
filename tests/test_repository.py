@@ -12,6 +12,7 @@ from huli_dict.blocks import update_blocks
 from huli_dict.build import build_data, build_sections, to_json
 from huli_dict.dictionary import process
 from huli_dict.model import Entry
+from huli_dict.phonetics import syllable_count
 from huli_dict.render import renderer
 from huli_dict.suffix_forms import missing_forms
 from tests.html_check import html_problems
@@ -27,8 +28,28 @@ class RepositoryTest(unittest.TestCase):
         self.assertEqual(self.result.errors, ())
         self.assertEqual(self.result.canonical, self.text)
 
+    def test_every_word_of_several_syllables_has_a_stress_or_says_it_is_unknown(self) -> None:
+        unset = [
+            e.huli
+            for e in self.result.entries
+            if not (e.stress or e.is_multiword or e.is_suffix) and syllable_count(e.huli) > 1
+        ]
+        self.assertEqual(unset, [])
+
     def test_no_suffix_form_is_missing(self) -> None:
         self.assertEqual(missing_forms(self.result.entries), [])
+
+    def test_every_suffix_and_ending_has_defaults_of_a_new_row(self) -> None:
+        self.assertEqual(set(config.AFFIX_DEFAULTS), {*config.KNOWN_SUFFIXES, *config.ENDINGS})
+        self.assertLessEqual(set(config.PLACE_DEFAULTS), set(config.PLACES))
+        for defaults in config.AFFIX_DEFAULTS.values():
+            self.assertIn(defaults["place"], config.PLACES)
+        for defaults in (*config.AFFIX_DEFAULTS.values(), *config.PLACE_DEFAULTS.values()):
+            with self.subTest(defaults=defaults):
+                self.assertLessEqual(set(defaults), {"place", "pos", "theme", "n"})
+                self.assertIn(defaults.get("pos", ""), {"", *config.PARTS_OF_SPEECH})
+                self.assertIn(defaults.get("theme", ""), {"", *config.THEMES})
+                self.assertIn(defaults.get("n", ""), {"", config.AUTO_POSITION})
 
     def test_generated_blocks_are_up_to_date(self) -> None:
         render = renderer(self.result.entries)

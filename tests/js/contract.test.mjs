@@ -247,8 +247,9 @@ test("the alternation and the word fuzzy add no noise to the reviewers' noise qu
     [
       "про",
       [
-        "iri", "prosto", "luma", "par", "kura", "iripin", "parpin", "prostopin", "kurapin",
-        "partai", "gepakano", "partaipin", "partaista", "juva", "balabalasta", "lu doke",
+        "iri", "prosto", "luma", "par", "kura", "iripin", "parnan", "parpin", "prostopin",
+        "kurapin", "partai", "gepanan", "partaipin", "partaista", "juva", "kanan", "balabalasta",
+        "lu doke",
       ],
     ],
     // a known form of «знати» is no typo of «знак» (bupo); sta ven has «знає», another form
@@ -357,12 +358,12 @@ test("ставати in every tense; verbs in the past, the future and the imper
     ["спілкуюся", "ka"],
     ["жартую", "saka"],
     ["дякуємо", "doke"],
-    ["мети", "tasakano"],
+    ["мети", "tasanan"],
     ["імені", "nami"],
     ["ранку", "rakto"],
     ["дівчат", "srafi"],
     ["стільцем", "stulkano"],
-    ["їжу", "komokano"],
+    ["їжу", "komonan"],
     ["готові", "rado"],
   ];
   for (const [query, form] of first) assert.equal(meaningForms(query)[0], form, query);
@@ -536,7 +537,7 @@ test("home and sections: both references, navigation within a file", () => {
   assert.deepEqual(
     home.suffixes.map((g) => [g.name, g.suffixes.map((s) => s.form)]),
     [
-      ["Річ", ["-kano", "-pin"]],
+      ["Річ", ["-kano", "-nan", "-pin"]],
       ["Стан", ["-tai", "-sta"]],
     ],
   );
@@ -549,7 +550,7 @@ test("home and sections: both references, navigation within a file", () => {
   assert.equal(sectionNav(index, rules[rules.length - 1].id)?.next, null);
 });
 
-test("notes: hubu once under the first meaning, gadu by reason after the rest", () => {
+test("notes: hubu under its noun meaning, gadu by reason after the rest", () => {
   /** @param {string} form */
   const notes = (form) => {
     const word = index.words.get(form);
@@ -559,14 +560,19 @@ test("notes: hubu once under the first meaning, gadu by reason after the rest", 
   /** @param {import('../../site/js/types.js').Run[]} runs */
   const text = (runs) => runs.map((r) => ("w" in r ? r.w : r.t)).join("");
   const hubu = notes("hubu");
-  assert.equal(hubu.meanings.filter((n) => n !== null).length, 1);
-  assert.ok(hubu.meanings[0]?.some((r) => "w" in r && r.w === "hubupin"));
-  assert.deepEqual(hubu.suffixes, []);
+  const noted = hubu.meanings.filter((n) => n !== null);
+  assert.equal(noted.length, 1);
+  assert.equal(hubu.meanings[0], null);
+  assert.ok(noted[0]?.some((r) => "w" in r && r.w === "hubupin"));
+  assert.deepEqual(
+    hubu.suffixes.map((r) => text(r).split(" не додають")[0]),
+    ["-kano"],
+  );
   const gadu = notes("gadu");
   assert.deepEqual(gadu.meanings, [null]);
   assert.deepEqual(
     gadu.suffixes.map((r) => text(r).split(" не додають")[0]),
-    ["-tai", "-kano і -pin"],
+    ["-tai", "-nan"],
   );
   for (const word of data.words) {
     for (const reason of cardNotes(word).suffixes) {

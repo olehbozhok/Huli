@@ -1,5 +1,6 @@
 """The dictionary pipeline: parse, normalize, validate (pure)."""
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 
 from . import tsv
@@ -28,7 +29,18 @@ def process(text: str, path: str) -> Processed:
     Rows that could be read are validated even when other rows are broken,
     so that one run reports every error.
     """
-    table = tsv.parse(text, path)
+    return _process_table(tsv.parse(text, path), path)
+
+
+def process_rows(rows: Iterable[Entry], path: str) -> Processed:
+    """Normalize and validate rows that need not be in a file yet, as `process` does with text.
+
+    Raises tsv.FieldError if the file format cannot hold a value.
+    """
+    return _process_table(tsv.Table(tuple(rows), ()), path)
+
+
+def _process_table(table: tsv.Table[Entry], path: str) -> Processed:
     entries = normalize(table.entries)
     errors = sorted([*table.issues, *validate(entries, path)], key=lambda i: i.line)
     canonical = None if table.issues else tsv.render(entries)

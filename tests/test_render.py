@@ -149,6 +149,7 @@ class StressTableTest(unittest.TestCase):
         self.assertFalse(member(Entry("maa", "7", "x", "maA")), "doubled-vowel table")
         self.assertFalse(member(Entry("unua", "10a", "x", "unUa", from_="unu + -a")), "ordinal")
         self.assertFalse(member(Entry("loko", "11", "x")), "no stress")
+        self.assertFalse(member(Entry("loko", "11", "x", "?")), "unknown stress")
 
     def test_alphabetical_one_row_per_word(self) -> None:
         self.assertEqual(

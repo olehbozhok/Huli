@@ -1,6 +1,6 @@
 import unittest
 
-from huli_dict import tsv
+from huli_dict import config, tsv
 from huli_dict.model import Entry
 
 HEADER = "huli\tplace\tn\tpos\tuk\tstress\ttheme\tfrom\tnosuf\tnote\n"
@@ -72,6 +72,27 @@ class RenderTest(unittest.TestCase):
 
     def test_empty(self) -> None:
         self.assertEqual(tsv.render([]), HEADER)
+
+
+class NewRowsTest(unittest.TestCase):
+    def test_rows_without_a_header(self) -> None:
+        table = tsv.parse_new_rows("mi\t2\t\t\tя\r\n\r\ntu\t2\t\t\tти\t\t\ttu\t\t\n", "new")
+        self.assertEqual(table.issues, ())
+        self.assertEqual(
+            [(e.huli, e.uk, e.line) for e in table.entries], [("mi", "я", 1), ("tu", "ти", 2)]
+        )
+
+    def test_a_header_is_not_counted(self) -> None:
+        table = tsv.parse_new_rows("uk\thuli\nя\tmi\nx\tx\tx\n", "new")
+        self.assertEqual([(e.huli, e.uk, e.line) for e in table.entries], [("mi", "я", 1)])
+        self.assertEqual(
+            [(i.line, i.message) for i in table.issues], [(2, "3 columns instead of 2")]
+        )
+
+    def test_the_file_itself_stays_strict(self) -> None:
+        text = "\t".join(config.COLUMNS) + "\nmi\t2\n"
+        self.assertEqual(tsv.parse(text, "d").issues[0].message, "2 columns instead of 10")
+        self.assertIn("unknown column", tsv.parse("mi\t2\n", "d").issues[0].message)
 
 
 if __name__ == "__main__":

@@ -219,6 +219,28 @@ class NormalizeTest(unittest.TestCase):
         ]
         self.assertEqual([e.stress for e in normalize(rows)], ["nAro", "narO", ""])
 
+    def test_a_known_stress_replaces_an_unknown_one(self) -> None:
+        for given, expected in (
+            (["?", "nAro", ""], ["nAro"] * 3),
+            (["", "?", ""], ["?"] * 3),
+            (["nAro", "?", "narO"], ["nAro", "?", "narO"]),
+        ):
+            with self.subTest(given=given):
+                rows = [
+                    Entry("naro", place, "x", stress)
+                    for place, stress in zip(("8", "11", "14"), given, strict=True)
+                ]
+                self.assertEqual([e.stress for e in normalize(rows)], expected)
+
+    def test_a_rule_replaces_an_unknown_stress(self) -> None:
+        rows = [
+            Entry("maa", "7", "a", "?"),
+            Entry("vema", "9", "b", "?"),
+            Entry("vemakano", "11", "c", "?", from_="vema + -kano"),
+            Entry("vemasta", "11e", "d", "?", from_="vema + -sta"),
+        ]
+        self.assertEqual([e.stress for e in normalize(rows)], ["maA", "?", "?", "vemastA"])
+
     def test_fills_stress_given_by_a_rule(self) -> None:
         # vemasta keeps an empty stress: without vema it is not a suffixed word.
         # aau keeps its explicit stress; contradictions are for validate to report.

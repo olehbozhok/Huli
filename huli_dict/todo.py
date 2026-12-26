@@ -14,17 +14,19 @@ from .blocks import generated_lines
 from .model import Entry
 from .phonetics import phrase_ipa, reading
 from .pronunciation import Example, example_stresses, examples, is_cyrillic
+from .suffix_forms import SkippedForm
 
 STRESS_GAP = "stress-gap"
-STALE_GAP = "stale-gap"
 CYRILLIC_READING = "cyrillic-reading"
 IPA_MISMATCH = "ipa-mismatch"
 NO_POS = "no-pos"
 SUFFIX_ROW = "suffix-row"
 
 KINDS: dict[str, tuple[str, str]] = {
-    STRESS_GAP: ("words of several syllables without stress", "write the stress in 'stress'"),
-    STALE_GAP: ("stale entries of KNOWN_STRESS_GAPS", "remove them from config.py"),
+    STRESS_GAP: (
+        "words whose stress is not known yet",
+        f"write it in 'stress' instead of {config.UNKNOWN_STRESS!r}",
+    ),
     CYRILLIC_READING: ("Cyrillic readings in pronunciation.md", "rewrite them in Latin"),
     IPA_MISMATCH: ("handwritten IPA that differs from the computed one", "fix the IPA"),
     NO_POS: ("rows without a part of speech", "fill in 'pos'"),
@@ -37,8 +39,6 @@ KINDS: dict[str, tuple[str, str]] = {
 
 The kinds are short and stable: `check --kind` takes them as they are.
 """
-
-CONFIG_FILE = "huli_dict/config.py"
 
 _QUOTE = re.compile(r"«([^»]+)»")
 _CYRILLIC_UPPER_VOWEL = re.compile(r"[АЕЄИІЇОУЮЯ]")
@@ -69,20 +69,13 @@ def dictionary_todos(entries: Sequence[Entry], path: str) -> list[Todo]:
     ]
 
 
-def stress_gaps(entries: Sequence[Entry], path: str) -> list[Todo]:
-    """Known stress gaps still without stress, and gap entries that are stale."""
-    first = _first_rows(entries)
-    todos = [
+def stress_gaps(entries: Iterable[Entry], path: str) -> list[Todo]:
+    """Words whose stress is not known yet (config.UNKNOWN_STRESS), one item per form."""
+    return [
         Todo(STRESS_GAP, path, e.line, e.huli, form=form)
-        for form, e in first.items()
-        if form in config.KNOWN_STRESS_GAPS and not e.stress
+        for form, e in _first_rows(entries).items()
+        if e.stress_unknown
     ]
-    for form in sorted(config.KNOWN_STRESS_GAPS):
-        if form not in first:
-            todos.append(Todo(STALE_GAP, CONFIG_FILE, 0, f"{form!r} is not in the dictionary"))
-        elif first[form].stress:
-            todos.append(Todo(STALE_GAP, CONFIG_FILE, 0, f"{form!r} has a stress now"))
-    return todos
 
 
 def missing_pos(entries: Sequence[Entry], path: str) -> list[Todo]:
@@ -140,6 +133,23 @@ def format_report(todos: Sequence[Todo]) -> list[str]:
             where = f"{t.path}:{t.line}" if t.line else t.path
             arrow = f" -> {t.suggestion}" if t.suggestion else ""
             lines.append(f"    {where}: {t.message}{arrow}")
+    return lines
+
+
+def format_skipped(skipped: Sequence[SkippedForm], path: str, *, reasons: bool) -> list[str]:
+    """Report lines of the suffix forms not added, by suffix; with `reasons`, one per line."""
+    lines: list[str] = []
+    for suffix in config.KNOWN_SUFFIXES:
+        items = [s for s in skipped if s.suffix == suffix]
+        if not items:
+            continue
+        lines.append(f"  {suffix}: {len(items)}")
+        if reasons:
+            lines += [
+                f"    {path}:{s.line}: {s.form}: {s.note or 'no reason given'}" for s in items
+            ]
+        else:
+            lines += _packed(f"{s.form} ({s.line})" for s in items)
     return lines
 
 

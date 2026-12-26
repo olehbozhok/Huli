@@ -3,7 +3,7 @@
 import os
 import shutil
 import tempfile
-from collections.abc import Container, Iterable
+from collections.abc import Container, Iterable, Mapping
 from pathlib import Path
 
 from . import config
@@ -30,15 +30,50 @@ def write_text(path: Path, text: str) -> bool:
     """Write a UTF-8 file exactly as given, atomically; return False if it already had this text."""
     if path.exists() and read_text(path) == text:
         return False
+    write_together({path: text})
+    return True
+
+
+def write_together(texts: Mapping[Path, str]) -> None:
+    """Write several UTF-8 files, all or none.
+
+    Every text is first written in full to a temporary file, so that what
+    usually fails (no space, no permission) fails before any file changes.
+    Then the files are replaced in the order given; if one cannot be, those
+    already replaced get their old content back and the error is raised.
+    """
+    old = {path: path.read_bytes() if path.exists() else None for path in texts}
+    staged: dict[Path, str] = {}
+    replaced: list[Path] = []
+    try:
+        for path, text in texts.items():
+            staged[path] = _stage(path, text.encode("utf-8"))
+        for path, temp in staged.items():
+            os.replace(temp, path)
+            replaced.append(path)
+    except BaseException:
+        for path in replaced:
+            content = old[path]
+            if content is None:
+                path.unlink()
+            else:
+                os.replace(_stage(path, content), path)
+        for path, temp in staged.items():
+            if path not in replaced:
+                os.unlink(temp)
+        raise
+
+
+def _stage(path: Path, content: bytes) -> str:
+    """Write content to a new temporary file next to `path`; return its name."""
     fd, temp = tempfile.mkstemp(dir=path.parent, prefix=path.name + ".", suffix=".tmp")
     try:
-        with os.fdopen(fd, "w", encoding="utf-8", newline="") as f:
-            f.write(text)
-        os.replace(temp, path)
+        with os.fdopen(fd, "wb") as f:
+            f.write(content)
     except BaseException:
         os.unlink(temp)
         raise
-    return True
+    return temp
 
 
 def reset_build_dir(path: Path, protected: Iterable[Path], sealed: Iterable[Path] = ()) -> None:

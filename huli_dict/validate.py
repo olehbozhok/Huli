@@ -9,14 +9,15 @@ from collections.abc import Callable, Iterable, Iterator, Sequence
 
 from . import config
 from .derivation import (
-    Formula,
     FormulaError,
     cycles,
     formulas,
     is_ending,
     is_self,
+    is_word,
+    likely_formulas,
     parse_formula,
-    suffix_formulas,
+    shorter_step,
 )
 from .markdown import BOLD, form_key, inline_tokens
 from .model import Entry, Issue
@@ -57,14 +58,16 @@ def check_known_values(entries: Sequence[Entry], path: str) -> Iterable[Issue]:
                 path,
                 e.line,
                 f"unknown place {e.place!r}",
-                "use a section number of consolidated_rules.md, see PLACES in config.py",
+                "a place is a section of consolidated_rules.md (PLACES in config.py), one of: "
+                + ", ".join(config.PLACES),
             )
         if e.theme and e.theme not in config.THEMES:
             yield Issue(
                 path,
                 e.line,
                 f"unknown theme {e.theme!r}",
-                "use a heading of section 14 exactly, see THEMES in config.py",
+                "a theme is a heading of section 14 (THEMES in config.py), one of: "
+                + "; ".join(config.THEMES),
             )
         if e.place == config.THEMES_PLACE and not e.theme:
             yield Issue(
@@ -135,9 +138,20 @@ def _is_words(form: str) -> bool:
 
 
 def check_stress_format(entries: Sequence[Entry], path: str) -> Iterable[Issue]:
-    """`stress` is the form with exactly one stressed vowel written uppercase."""
+    """`stress` is the form with one stressed vowel in uppercase, or config.UNKNOWN_STRESS.
+
+    Only words of several syllables take either.
+    """
     for e in entries:
         if not e.stress:
+            continue
+        if e.is_suffix:
+            yield Issue(
+                path,
+                e.line,
+                f"{e.huli!r}: a suffix row takes no stress",
+                "leave 'stress' empty; the words with the suffix have their own stress",
+            )
             continue
         if e.is_multiword:
             yield Issue(
@@ -155,12 +169,14 @@ def check_stress_format(entries: Sequence[Entry], path: str) -> Iterable[Issue]:
                 "leave 'stress' empty",
             )
             continue
+        if e.stress_unknown:
+            continue
         if not _spells_form(e):
             yield Issue(
                 path,
                 e.line,
                 f"stress {e.stress!r} does not spell {e.huli!r}",
-                "write the form itself with the stressed vowel in uppercase",
+                f"write {_STRESS_VALUES}",
             )
             continue
         if not _marks_one_vowel(e.stress):
@@ -175,20 +191,17 @@ def check_stress_format(entries: Sequence[Entry], path: str) -> Iterable[Issue]:
 def check_stress_rules(entries: Sequence[Entry], path: str) -> Iterable[Issue]:
     """Stress follows the rules of pronunciation.md; words of several syllables have one.
 
+    One that is not known yet is written as config.UNKNOWN_STRESS, never left empty.
     Only well-formed stresses are compared; `check_stress_format` reports the rest.
     """
     forms = {e.form for e in entries}
     for e in entries:
-        if not _is_word(e.huli) or syllable_count(e.huli) < 2:
+        if not is_word(e.huli) or syllable_count(e.huli) < 2:
             continue
         if not e.stress:
-            if e.form not in config.KNOWN_STRESS_GAPS:
-                yield Issue(
-                    path,
-                    e.line,
-                    f"{e.huli!r} has no stress",
-                    "write it in 'stress' with the stressed vowel in uppercase, e.g. 'nAro'",
-                )
+            yield Issue(
+                path, e.line, f"{e.huli!r} has no stress", f"write in 'stress' {_STRESS_VALUES}"
+            )
             continue
         if not (_spells_form(e) and _marks_one_vowel(e.stress)):
             continue
@@ -199,13 +212,14 @@ def check_stress_rules(entries: Sequence[Entry], path: str) -> Iterable[Issue]:
                 e.line,
                 f"stress {e.stress!r} contradicts the rule of pronunciation.md: {expected!r}",
                 "a doubled vowel is stressed on its second vowel; "
-                "-tai, -sta and -pin are stressed; clear 'stress' to get the rule's one",
+                "-tai, -sta, -pin and -nan are stressed; clear 'stress' to get the rule's one",
             )
 
 
-def _is_word(form: str) -> bool:
-    """True for a single word of Huli letters: not a phrase, not a suffix."""
-    return bool(form) and all(ch in config.ALPHABET for ch in form.casefold())
+_STRESS_VALUES = (
+    "the form with the stressed vowel in uppercase, e.g. 'nAro', "
+    f"or {config.UNKNOWN_STRESS!r} if the stress is not known yet"
+)
 
 
 def _spells_form(e: Entry) -> bool:
@@ -232,7 +246,11 @@ def check_position(entries: Sequence[Entry], path: str) -> Iterable[Issue]:
 
 
 def check_nosuf(entries: Sequence[Entry], path: str) -> Iterable[Issue]:
-    """`nosuf` lists known suffixes, each with its leading '-'; an ending is no suffix."""
+    """`nosuf` lists known suffixes, each with its leading '-'; an ending is no suffix.
+
+    A suffix the word does take, as a form made with it has a row, is a contradiction.
+    """
+    made = {(f.base, f.affixes[0]): form for form, f in formulas(entries).items()}
     for e in entries:
         for suffix in e.nosuf_list:
             if is_ending(suffix):
@@ -248,6 +266,13 @@ def check_nosuf(entries: Sequence[Entry], path: str) -> Iterable[Issue]:
                     e.line,
                     f"'nosuf' of {e.huli!r}: unknown suffix {suffix!r}",
                     "known suffixes: " + _suffix_names(),
+                )
+            elif form := made.get((e.form, suffix)):
+                yield Issue(
+                    path,
+                    e.line,
+                    f"'nosuf' of {e.huli!r} has {suffix!r}, but {form!r} is in the dictionary",
+                    f"take the suffix out of 'nosuf', or remove {form!r}",
                 )
 
 
@@ -314,7 +339,7 @@ def check_empty_from(entries: Sequence[Entry], path: str) -> Iterable[Issue]:
         if not e.huli or e.form in seen or e.form in decided:
             continue
         seen.add(e.form)
-        found = suffix_formulas(e.form, forms, config.KNOWN_SUFFIXES) if _is_word(e.huli) else []
+        found = likely_formulas(e.form, forms)
         if found:
             yield Issue(
                 path,
@@ -394,9 +419,9 @@ def _formula_problems(e: Entry, forms: set[str]) -> Iterator[tuple[str, str]]:
                 f"unknown suffix {affix!r}",
                 f"known suffixes: {_suffix_names()}; endings: {', '.join(config.ENDINGS)}",
             )
-    if step := _shorter_step(formula, forms):
+    if step := shorter_step(formula, forms):
         yield (
-            f"{step[0]!r} is in the dictionary; write one step: {step[1]!r}",
+            f"{step.base!r} is in the dictionary; write one step: {str(step)!r}",
             "a formula is one derivation step from the nearest existing word",
         )
     if formula.spelled() != e.form:
@@ -406,30 +431,20 @@ def _formula_problems(e: Entry, forms: set[str]) -> Iterator[tuple[str, str]]:
         )
 
 
-def _shorter_step(formula: Formula, forms: set[str]) -> tuple[str, str] | None:
-    """(intermediate form, one-step formula) if a multi-suffix formula skips an existing form."""
-    affixes = formula.affixes
-    for count in range(len(affixes) - 1, 0, -1):
-        middle = Formula((formula.base, *affixes[:count])).spelled()
-        if middle in forms:
-            return middle, str(Formula((middle, *affixes[count:])))
-    return None
-
-
 def check_duplicates(entries: Sequence[Entry], path: str) -> Iterable[Issue]:
     """No two rows share `huli` (case-insensitive), `place` and `uk`."""
-    first: dict[tuple[str, str, str], int] = {}
+    first: dict[tuple[str, str, str], Entry] = {}
     for e in entries:
         key = (e.form, e.place, e.uk)
         if key in first:
             yield Issue(
                 path,
                 e.line,
-                f"duplicate of line {first[key]}: {e.huli!r} in place {e.place!r}",
+                f"duplicate of {first[key].where}: {e.huli!r} in place {e.place!r}",
                 "delete one of the rows",
             )
         else:
-            first[key] = e.line
+            first[key] = e
 
 
 def check_shared_columns(entries: Sequence[Entry], path: str) -> Iterable[Issue]:
@@ -446,7 +461,7 @@ def check_shared_columns(entries: Sequence[Entry], path: str) -> Iterable[Issue]
         for rows in by_form.values():
             fold = column == "from"
             if len({e.value(column).casefold() if fold else e.value(column) for e in rows}) > 1:
-                found = ", ".join(f"{e.value(column)!r} (line {e.line})" for e in rows)
+                found = ", ".join(f"{e.value(column)!r} ({e.where})" for e in rows)
                 yield Issue(
                     path,
                     rows[0].line,

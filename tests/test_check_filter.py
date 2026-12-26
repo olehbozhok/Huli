@@ -1,10 +1,10 @@
 import unittest
 
-from huli_dict.check_filter import SUFFIX_FORM, CheckFilter
+from huli_dict.check_filter import SKIPPED_FORM, SUFFIX_FORM, CheckFilter
 from huli_dict.derivation import Derivations
 from huli_dict.model import Entry
-from huli_dict.suffix_forms import missing_forms
-from huli_dict.todo import CONFIG_FILE, CYRILLIC_READING, NO_POS, STALE_GAP, Todo
+from huli_dict.suffix_forms import missing_forms, skipped_forms
+from huli_dict.todo import CYRILLIC_READING, NO_POS, SUFFIX_ROW, Todo
 
 
 def word(huli: str, line: int, pos: str, nosuf: str = "", from_: str = "") -> Entry:
@@ -14,10 +14,10 @@ def word(huli: str, line: int, pos: str, nosuf: str = "", from_: str = "") -> En
 class CheckFilterTest(unittest.TestCase):
     def setUp(self) -> None:
         self.entries = [
-            word("komo", 2, "дієслово"),
+            word("komo", 2, "дієслово", nosuf="-nan"),
             word("komotai", 3, "стан", from_="komo + -tai"),
             word("komotaista", 4, "стан", from_="komotai + -sta"),
-            word("stul", 5, "дієслово", nosuf="-kano"),
+            word("stul", 5, "дієслово", nosuf="-kano -nan"),
             word("tute", 6, ""),
         ]
         self.derivations = Derivations.from_entries(self.entries)
@@ -25,7 +25,7 @@ class CheckFilterTest(unittest.TestCase):
         self.items = [
             Todo(NO_POS, "dictionary.tsv", 6, "tute", form="tute"),
             Todo(CYRILLIC_READING, "pronunciation.md", 9, "«мі»", "mi"),
-            Todo(STALE_GAP, CONFIG_FILE, 0, "'gone' is not in the dictionary"),
+            Todo(SUFFIX_ROW, "dictionary.tsv", 0, "-pin (Річ)"),
         ]
 
     def todos(self, check_filter: CheckFilter) -> list[str]:
@@ -41,8 +41,8 @@ class CheckFilterTest(unittest.TestCase):
         self.assertEqual(nothing.missing_forms(self.missing, self.derivations), self.missing)
 
     def test_kinds(self) -> None:
-        todo_kinds = CheckFilter(kinds=frozenset({NO_POS, STALE_GAP}))
-        self.assertEqual(self.todos(todo_kinds), [NO_POS, STALE_GAP])
+        todo_kinds = CheckFilter(kinds=frozenset({NO_POS, SUFFIX_ROW}))
+        self.assertEqual(self.todos(todo_kinds), [NO_POS, SUFFIX_ROW])
         self.assertEqual(self.forms(todo_kinds), [])
         suffix_forms = CheckFilter(kinds=frozenset({SUFFIX_FORM}))
         self.assertEqual(self.todos(suffix_forms), [])
@@ -68,6 +68,20 @@ class CheckFilterTest(unittest.TestCase):
         self.assertTrue(roots.active)
         self.assertEqual(self.todos(roots), [])
         self.assertEqual(self.forms(roots), [("komokano", "komopin"), ("stultai", "stulpin")])
+
+    def test_skipped_forms(self) -> None:
+        skipped = skipped_forms(self.entries)
+
+        def forms(check_filter: CheckFilter) -> list[str]:
+            return [s.form for s in check_filter.skipped_forms(skipped, self.derivations)]
+
+        self.assertEqual(forms(CheckFilter()), ["komonan", "stulkano", "stulnan"])
+        self.assertEqual(forms(CheckFilter(kinds=frozenset({SKIPPED_FORM}))), forms(CheckFilter()))
+        self.assertEqual(forms(CheckFilter(kinds=frozenset({SUFFIX_FORM}))), [])
+        self.assertEqual(forms(CheckFilter(forms=frozenset({"stul"}))), ["stulkano", "stulnan"])
+        self.assertEqual(
+            forms(CheckFilter(suffixes=frozenset({"-nan"}), max_depth=0)), ["komonan", "stulnan"]
+        )
 
     def test_conditions_combine(self) -> None:
         both = CheckFilter(forms=frozenset({"komo"}), suffixes=frozenset({"-pin"}), max_depth=1)

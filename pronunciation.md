@@ -97,7 +97,7 @@ a b d e f g h i j k l m n o p q r s t u v x z
 
 В інших словах наголос вільний, тож його вказують для кожного слова:
 
-<!-- generated: stress hash=d0063beb839e -->
+<!-- generated: stress hash=47a6f26ab48e -->
 | Huli | Як читається | МФА |
 |------|--------------|-----|
 | **aba** | Aba | [ˈaba] |
@@ -120,19 +120,20 @@ a b d e f g h i j k l m n o p q r s t u v x z
 | **dudu** | dUdu | [ˈdudu] |
 | **fuko** | fUko | [ˈfukɔ] |
 | **gadu** | gAdu | [ˈɡadu] |
+| **gadukano** | gadukAno | [ɡaduˈkanɔ] |
 | **gepa** | gEpa | [ˈɡɛpa] |
 | **gepakano** | gepakAno | [ɡɛpaˈkanɔ] |
 | **grondo** | grOndo | [ˈɡrɔndɔ] |
 | **hai** | hAi | [ˈxai] |
 | **hapokano** | hapokAno | [xapɔˈkanɔ] |
 | **hizumu** | hIzumu | [ˈxizumu] |
+| **hizumukano** | hizumukAno | [xizumuˈkanɔ] |
 | **hou** | hOu | [ˈxɔu] |
 | **hubu** | hUbu | [ˈxubu] |
-| **hubukano** | hubukAno | [xubuˈkanɔ] |
-| **imakano** | imakAno | [imaˈkanɔ] |
 | **irikano** | irikAno | [iriˈkanɔ] |
 | **juva** | jUva | [ˈjuʋa] |
 | **kadi** | kAdi | [ˈkadi] |
+| **kakano** | kakAno | [kaˈkanɔ] |
 | **kale** | kAle | [ˈkalɛ] |
 | **kalsi** | kAlsi | [ˈkalsi] |
 | **kela** | kelA | [kɛˈla] |
@@ -152,6 +153,7 @@ a b d e f g h i j k l m n o p q r s t u v x z
 | **mava** | mAva | [ˈmaʋa] |
 | **metokano** | metokAno | [mɛtɔˈkanɔ] |
 | **mnemo** | mnEmo | [ˈmnɛmɔ] |
+| **mnemokano** | mnemokAno | [mnɛmɔˈkanɔ] |
 | **moga** | mOga | [ˈmɔɡa] |
 | **nami** | nAmi | [ˈnami] |
 | **naro** | nAro | [ˈnarɔ] |
@@ -159,6 +161,7 @@ a b d e f g h i j k l m n o p q r s t u v x z
 | **nomo** | nOmo | [ˈnɔmɔ] |
 | **nomokano** | nomokAno | [nɔmɔˈkanɔ] |
 | **pango** | pAngo | [ˈpanɡɔ] |
+| **pangokano** | pangokAno | [panɡɔˈkanɔ] |
 | **piu** | pIu | [ˈpiu] |
 | **piupiu** | pIupiu | [ˈpiupiu] |
 | **pote** | pOte | [ˈpɔtɛ] |
@@ -170,7 +173,6 @@ a b d e f g h i j k l m n o p q r s t u v x z
 | **rafi** | rAfi | [ˈrafi] |
 | **rakto** | rAkto | [ˈraktɔ] |
 | **sabi** | sAbi | [ˈsabi] |
-| **sabikano** | sabikAno | [sabiˈkanɔ] |
 | **saka** | sAka | [ˈsaka] |
 | **sosen** | sosEn | [sɔˈsɛn] |
 | **srafi** | srAfi | [ˈsrafi] |
@@ -180,8 +182,8 @@ a b d e f g h i j k l m n o p q r s t u v x z
 | **tasakano** | tasakAno | [tasaˈkanɔ] |
 | **tempo** | tEmpo | [ˈtɛmpɔ] |
 | **tovo** | tOvo | [ˈtɔʋɔ] |
-| **trebkano** | trebkAno | [trɛbˈkanɔ] |
 | **tsuku** | tsUku | [ˈtsuku] |
+| **tsukukano** | tsukukAno | [tsukuˈkanɔ] |
 | **tsume** | tsUme | [ˈtsumɛ] |
 | **Ukraina** | ukraIna | [ukraˈina] |
 | **ume** | Ume | [ˈumɛ] |
@@ -189,14 +191,13 @@ a b d e f g h i j k l m n o p q r s t u v x z
 | **urra** | Urra | [ˈurra] |
 | **varna** | vArna | [ˈʋarna] |
 | **vekto** | vEkto | [ˈʋɛktɔ] |
-| **volikano** | volikAno | [ʋɔliˈkanɔ] |
 | **zahu** | zAhu | [ˈzaxu] |
 | **zai** | zAi | [ˈzai] |
 <!-- /generated -->
 
 **zai**, **hai** і **tai** допустимо читати одним складом: «зАй» [zaj], «хАй» [xaj], «тАй» [taj].
 
-У словах із суфіксами **-tai**, **-sta** і **-pin** наголос падає на суфікс: **dubatai** — «дубатАі», **uritai** — «урітАі», **stultai** — «стултАі», **vemasta** — «вемастА», **bomelasta** — «бомеластА», **pangopin** — «панґопІн», **bomelapin** — «бомелапІн». Якщо таких суфіксів у слові кілька, наголос падає на останній: **dubataipin** — «дубатаіпІн» [dubataiˈpin]. Якщо в слові є ще й подвоєна голосна, головний наголос лишається на суфіксі, а друга голосна пари має другорядний: **aaupin** — «аАупІн» [aˌauˈpin].
+У словах із суфіксами **-tai**, **-sta**, **-pin** і **-nan** наголос падає на суфікс: **dubatai** — «дубатАі», **uritai** — «урітАі», **stultai** — «стултАі», **vemasta** — «вемастА», **bomelasta** — «бомеластА», **pangopin** — «панґопІн», **bomelapin** — «бомелапІн», **komonan** — «комонАн». Якщо таких суфіксів у слові кілька, наголос падає на останній: **dubataipin** — «дубатаіпІн» [dubataiˈpin]. Якщо в слові є ще й подвоєна голосна, головний наголос лишається на суфіксі, а друга голосна пари має другорядний: **aaupin** — «аАупІн» [aˌauˈpin].
 
 Приклад: **Mi stul hai** — «мі стул хАі» [mi stul ˈxai] — Я ще сиджу.
 

@@ -9,8 +9,8 @@
 
 ## Будова репозиторію
 
-1. Файли мови в корені: `consolidated_rules.md`, `pronunciation.md`, `decisions.md`, `open_questions.md`, `to_translate.md`, `dictionary.tsv`.
-1. `huli.py` — точка входу команд словника; `huli_dict/` — їхній код (див. [dictionary.md](dictionary.md)).
+1. Файли мови в корені: `consolidated_rules.md`, `pronunciation.md`, `decisions.md`, `open_questions.md`, `to_translate.md`, `dictionary.tsv`. Що зберігає кожен — у [language.md](language.md#файли-мови).
+1. `huli.py` — точка входу команд словника; `huli_dict/` — їхній код (див. [dictionary.md](dictionary.md)). Команди — у `cli.py`; ті, що змінюють рядки словника, — у `cli_add.py`, `cli_set.py`, `cli_rename.py` і `cli_remove.py`, спільне для них — у `cli_edit.py`, а самі зміни — у `edit.py` і `rename.py`. Спільне для всіх команд — у `console.py`. Слова Huli в написаному вручну тексті довідників шукає `occurrences.py`.
 1. `format_md.py` — ставить `\` там, де два рядки тексту інакше злилися б в один абзац. Без аргументів працює з `consolidated_rules.md`, `pronunciation.md` і `to_translate.md`.
 1. `site/` — сторінка (див. [page.md](page.md)); `site/jsconfig.json` — налаштування перевірки типів.
 1. `tests/` — тести Python (`unittest`); `tests/html_check.py` — перевірка правильності HTML для тестів.
@@ -60,7 +60,7 @@
 1. Python — лише стандартна бібліотека; сторінка — HTML, CSS і JavaScript без залежностей і без збирача.
 1. Коментарі, docstring і повідомлення скриптів — англійською. Документація й тексти інтерфейсу — українською; тексти сторінки зібрано в об'єкті `TEXT` у `site/js/view.js`.
 1. Кожен JS-модуль починається з `// @ts-check`, типи описано в JSDoc, спільні — у `site/js/types.js`.
-1. Чисту логіку тримають окремо від файлів і DOM: `huli_dict/` крім `cli.py` і `files.py`, а на сторінці всі модулі, крім `app.js` і `view.js`. Її й тестують.
+1. Чисту логіку тримають окремо від файлів і DOM: `huli_dict/` крім команд (`cli*.py`, `console.py`) і `files.py`, а на сторінці всі модулі, крім `app.js` і `view.js`. Її й тестують.
 1. JSON збирання детермінований: ключі відсортовано, той самий вхід дає ті самі байти.
 1. Форматування: ruff format (рядок до 100 знаків) для Python, prettier з `--print-width 100` для JS і CSS.
 

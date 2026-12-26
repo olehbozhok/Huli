@@ -34,7 +34,7 @@ def mark_stress(word: str, index: int) -> str:
 def rule_stress(word: str, forms: Container[str], derivation: str = "") -> str | None:
     """The stress given by a rule of pronunciation.md, or None if no single rule applies.
 
-    Rules: the suffixes -tai, -sta and -pin are stressed (bomelasta ->
+    Rules: the suffixes -tai, -sta, -pin and -nan are stressed (bomelasta ->
     bomelastA), even if the word has a doubled vowel (aaupin -> aaupIn);
     otherwise a doubled vowel is stressed on its second vowel (maa -> maA).
     Two doubled vowels give no rule.

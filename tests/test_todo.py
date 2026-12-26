@@ -1,13 +1,10 @@
 import unittest
-from unittest import mock
 
-from huli_dict import config, todo
 from huli_dict.model import Entry
 from huli_dict.todo import (
     CYRILLIC_READING,
     IPA_MISMATCH,
     NO_POS,
-    STALE_GAP,
     STRESS_GAP,
     SUFFIX_ROW,
     Todo,
@@ -26,22 +23,14 @@ def entry(huli: str, line: int, stress: str = "", from_: str = "") -> Entry:
 
 
 class StressGapTest(unittest.TestCase):
-    def test_gap_without_stress_is_reported(self) -> None:
-        entries = [entry("tamo", 2), entry("nAro", 3, "nAro"), entry("tamo", 4)]
-        with mock.patch.object(config, "KNOWN_STRESS_GAPS", frozenset({"tamo"})):
-            self.assertEqual(
-                stress_gaps(entries, PATH), [Todo(STRESS_GAP, PATH, 2, "tamo", form="tamo")]
-            )
+    def test_unknown_stresses_one_item_per_form(self) -> None:
+        entries = [entry("tamo", 2, "?"), entry("nAro", 3, "nAro"), entry("tamo", 4, "?")]
+        self.assertEqual(
+            stress_gaps(entries, PATH), [Todo(STRESS_GAP, PATH, 2, "tamo", form="tamo")]
+        )
 
-    def test_stale_gaps_are_config_fixes(self) -> None:
-        entries = [entry("tamo", 2, "tAmo")]
-        gaps = frozenset({"tamo", "gone"})
-        with mock.patch.object(config, "KNOWN_STRESS_GAPS", gaps):
-            found = stress_gaps(entries, PATH)
-        self.assertEqual([t.kind for t in found], [STALE_GAP, STALE_GAP])
-        self.assertTrue(all(t.path == todo.CONFIG_FILE for t in found))
-        self.assertIn("'gone' is not in the dictionary", found[0].message)
-        self.assertIn("'tamo' has a stress now", found[1].message)
+    def test_an_empty_stress_is_no_item(self) -> None:
+        self.assertEqual(stress_gaps([entry("mi", 2), entry("tamo", 3)], PATH), [])
 
 
 def word(huli: str, line: int, pos: str) -> Entry:
@@ -66,6 +55,7 @@ class SuffixRowTest(unittest.TestCase):
         self.assertEqual(
             suffix_rows(entries, PATH),
             [
+                Todo(SUFFIX_ROW, PATH, 0, "-nan (Річ)"),
                 Todo(SUFFIX_ROW, PATH, 0, "-pin (Річ)"),
                 Todo(SUFFIX_ROW, PATH, 0, "-sta (Стан)"),
             ],
@@ -125,17 +115,17 @@ class FormatReportTest(unittest.TestCase):
     def test_groups_in_kind_order_with_counts(self) -> None:
         todos = [
             Todo(NO_POS, PATH, 4, "tute"),
-            Todo(STALE_GAP, todo.CONFIG_FILE, 0, "'gone' is not in the dictionary"),
+            Todo(SUFFIX_ROW, PATH, 0, "-pin (Річ)"),
             Todo(STRESS_GAP, PATH, 2, "tamo"),
             Todo(STRESS_GAP, PATH, 5, "vidi"),
         ]
         lines = format_report(todos)
-        self.assertTrue(lines[0].startswith("words of several syllables without stress: 2"))
+        self.assertTrue(lines[0].startswith("words whose stress is not known yet: 2"))
         self.assertEqual(lines[2], "    tamo (2), vidi (5)")
-        self.assertTrue(lines[3].startswith("stale entries of KNOWN_STRESS_GAPS: 1"))
-        self.assertEqual(lines[4], "    huli_dict/config.py: 'gone' is not in the dictionary")
-        self.assertTrue(lines[5].startswith("rows without a part of speech: 1"))
-        self.assertEqual(lines[7], "    tute (4)")
+        self.assertTrue(lines[3].startswith("rows without a part of speech: 1"))
+        self.assertEqual(lines[5], "    tute (4)")
+        self.assertTrue(lines[6].startswith("suffixes of SUFFIX_GROUPS without"))
+        self.assertEqual(lines[7], "    dictionary.tsv: -pin (Річ)")
         self.assertEqual(len(lines), 8)
 
     def test_long_gap_list_is_packed(self) -> None:

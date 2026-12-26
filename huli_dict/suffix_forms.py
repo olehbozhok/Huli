@@ -11,7 +11,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from . import config
-from .derivation import FormulaError, is_formula, parse_formula
+from .derivation import Formula, FormulaError, is_formula, parse_formula
 from .model import Entry, Issue
 
 
@@ -37,6 +37,11 @@ class MissingForms:
         """The missing forms, in the order of `suffixes`."""
         return tuple(_with_suffix(self.base, suffix) for suffix in self.suffixes)
 
+    @property
+    def formulas(self) -> tuple[Formula, ...]:
+        """The formulas of the missing forms, in the order of `suffixes`."""
+        return tuple(Formula((self.word, suffix)) for suffix in self.suffixes)
+
     def issue(self, path: str) -> Issue:
         """The error that names the missing forms."""
         return Issue(
@@ -46,6 +51,21 @@ class MissingForms:
             "add a row for each form, or list its suffix in 'nosuf' of this row "
             "and tell the reason in 'note'",
         )
+
+
+@dataclass(frozen=True)
+class SkippedForm:
+    """A suffix form the dictionary leaves out through `nosuf`.
+
+    `base` is the lowercase form of the word whose row (`line`) lists
+    `suffix`, `note` the note of that row, which tells the reason.
+    """
+
+    line: int
+    base: str
+    suffix: str
+    form: str
+    note: str
 
 
 def missing_forms(entries: Sequence[Entry]) -> list[MissingForms]:
@@ -74,10 +94,26 @@ def missing_forms(entries: Sequence[Entry]) -> list[MissingForms]:
     return sorted(found, key=lambda m: m.line)
 
 
+def skipped_forms(entries: Sequence[Entry]) -> list[SkippedForm]:
+    """Suffix forms that are not rows because `nosuf` leaves them out, by line.
+
+    Not errors: the list shows which words a suffix could still give. A form
+    that several rows of the base leave out is given once, at the first of them.
+    """
+    known = {e.form for e in entries}
+    found: dict[str, SkippedForm] = {}
+    for e in sorted(entries, key=lambda e: e.line):
+        for suffix in e.nosuf_list:
+            form = _with_suffix(e.form, suffix)
+            if form not in known:
+                found.setdefault(form, SkippedForm(e.line, e.form, suffix, form, e.note))
+    return list(found.values())
+
+
 def expected_suffixes(entry: Entry) -> tuple[str, ...]:
     """Suffixes whose forms a row's word should have, by its part of speech.
 
-    A verb has forms with -kano, -tai and -pin, a state with -sta and -pin
+    A verb has forms with -kano, -nan, -tai and -pin, a state with -sta and -pin
     (config.SUFFIX_FORMS); a phrase of several words has none. The suffix
     the word is made with, the last part of its `from` formula, is left out:
     a state on -tai (dubatai = duba + -tai) expects -sta and -pin, a state on

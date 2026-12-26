@@ -114,17 +114,35 @@ class ValidateTest(unittest.TestCase):
             ],
         )
 
-    def test_missing_stress_outside_known_gaps(self) -> None:
+    def test_a_stress_not_set_is_an_error(self) -> None:
+        entries = [Entry("loko", "11", "місце", line=2), Entry("boma", "9", "добре", "?", line=3)]
+        [issue] = [i for i in validate(entries, "d.tsv") if "stress" in i.message]
+        self.assertEqual((issue.line, issue.message), (2, "'loko' has no stress"))
+        self.assertIn("'nAro'", issue.hint)
+        self.assertIn("'?'", issue.hint)
+
+    def test_an_unknown_stress_only_where_a_stress_can_be(self) -> None:
         self.assertEqual(
-            messages(Entry("loko", "11", "місце"), Entry("boma", "9", "добре")),
-            ["2: 'loko' has no stress"],
+            messages(
+                Entry("mi", "2", "я", "?"),
+                Entry("kee loko", "7", "де?", "?"),
+                Entry("-kano", "11a", "те, на чому", "?"),
+                Entry("-tai", "11c", "хочеться", "-tAi"),
+                Entry("-pin", "11f", "річ"),
+            ),
+            [
+                "2: 'mi': a word of one syllable takes no stress",
+                "3: 'kee loko': a form of several words takes no stress",
+                "4: '-kano': a suffix row takes no stress",
+                "5: '-tai': a suffix row takes no stress",
+            ],
         )
 
     def test_stress_contradicting_a_rule(self) -> None:
         self.assertEqual(
             messages(
                 Entry("maa", "7", "a", "mAa"),
-                Entry("rado", "9", "b"),
+                Entry("rado", "9", "b", "?"),
                 Entry("radosta", "11e", "c", "rAdosta", from_="rado + -sta"),
                 Entry("aaupin", "11f", "d", "aAupin", from_="aau + -pin"),
                 Entry("aau", "8", "e", "aAu"),
@@ -147,7 +165,7 @@ class ValidateTest(unittest.TestCase):
             messages(
                 Entry("stul", "8", "сидіти", from_="stul"),
                 Entry("stulkano", "11", "стілець", "stulkAno", from_="stul + -kano"),
-                Entry("unu", "10", "1"),
+                Entry("unu", "10", "1", "?"),
                 Entry("unua", "10a", "перший", "unUa", from_="unu + -a"),
                 Entry("-kano", "11a", "суфікс"),
                 Entry("stultai", "11c", "y", "stultAi", from_="stul + -tai"),
@@ -162,7 +180,7 @@ class ValidateTest(unittest.TestCase):
                 Entry("du", "10", "2"),
                 Entry("dua", "10a", "другий", "dUa", from_="du + -a"),
                 Entry("duapin", "11f", "x", "duapIn", from_="du + -a + -pin"),
-                Entry("vema", "9", "втомлений", nosuf="-a -pin"),
+                Entry("vema", "9", "втомлений", "?", nosuf="-a -pin"),
                 Entry("bo", "11", "b", note="число + **-a**"),
             ),
             [
@@ -285,7 +303,7 @@ class ValidateTest(unittest.TestCase):
             [
                 Entry("stul", "8", "сидіти", line=2),
                 Entry("kee loko", "7", "де?", line=3),
-                Entry("vema", "9", "втомлений", from_="-", line=4),
+                Entry("vema", "9", "втомлений", "?", from_="-", line=4),
             ],
             "d.tsv",
         )
@@ -305,7 +323,7 @@ class ValidateTest(unittest.TestCase):
             messages(
                 Entry("stul", "8", "сидіти"),
                 Entry("stulka", "11", "x", "stUlka", from_="stul"),
-                Entry("vema", "9", "втомлений", from_="vemo"),
+                Entry("vema", "9", "втомлений", "?", from_="vemo"),
             ),
             [
                 "3: 'from' of 'stulka': a formula has at least two parts joined by ' + '",
@@ -316,7 +334,7 @@ class ValidateTest(unittest.TestCase):
     def test_suffix_likeness_with_the_form_itself_is_accepted(self) -> None:
         self.assertEqual(
             messages(
-                Entry("vema", "9", "втомлений", from_="vema"),
+                Entry("vema", "9", "втомлений", "?", from_="vema"),
                 Entry("vemasta", "11e", "x", "vEmasta", from_="vemasta"),
                 fill_from=False,
             ),
@@ -359,6 +377,16 @@ class ValidateTest(unittest.TestCase):
                 "4: 'n' of 'san' is '0', not a positive integer or '-'",
                 "7: 'n' of 'ti' is '--', not a positive integer or '-'",
             ],
+        )
+
+    def test_nosuf_against_a_form_that_exists(self) -> None:
+        self.assertEqual(
+            messages(
+                Entry("komo", "8", "їсти", "kOmo", nosuf="-tai -pin"),
+                Entry("komotai", "11c", "голодний", "komotAi", from_="komo + -tai"),
+                Entry("komopin", "11", "річка", "kOmopin"),  # not derived from komo
+            ),
+            ["2: 'nosuf' of 'komo' has '-tai', but 'komotai' is in the dictionary"],
         )
 
     def test_nosuf(self) -> None:

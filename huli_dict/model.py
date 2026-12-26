@@ -10,8 +10,9 @@ from . import config
 class Entry:
     """One meaning of one form in one place of the reference: a dictionary row.
 
-    `line` is the line number in the file the row was read from (0 if the
-    row was not read from a file). It is not part of the row's value.
+    `line` is the line number in the file the row was read from, 0 if there
+    is none, or -1, -2… for the first, second… of the rows being added to
+    the file. It is not part of the row's value.
     The attributes come in the order they were added to the format; the
     column order of the file is config.COLUMNS.
     """
@@ -34,6 +35,11 @@ class Entry:
         return self.huli.casefold()
 
     @property
+    def where(self) -> str:
+        """The row in a message about another one: its line, or its number among the new rows."""
+        return f"line {self.line}" if self.line >= 0 else f"new row {-self.line}"
+
+    @property
     def position(self) -> int | None:
         """`n` as a number, or None when it is empty, automatic or not a positive integer."""
         return int(self.n) if self.n.isascii() and self.n.isdigit() and int(self.n) > 0 else None
@@ -47,6 +53,16 @@ class Entry:
     def invalid_n(self) -> bool:
         """True when `n` is neither empty, a positive integer nor config.AUTO_POSITION."""
         return bool(self.n) and self.position is None and not self.auto_position
+
+    @property
+    def stress_unknown(self) -> bool:
+        """True when `stress` is config.UNKNOWN_STRESS: the stress is still to be found out."""
+        return self.stress == config.UNKNOWN_STRESS
+
+    @property
+    def known_stress(self) -> str:
+        """`stress` where it marks a vowel; empty when it is empty or unknown."""
+        return "" if self.stress_unknown else self.stress
 
     @property
     def nosuf_list(self) -> tuple[str, ...]:

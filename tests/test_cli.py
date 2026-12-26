@@ -19,18 +19,18 @@ OLD_HEADER = "huli\tplace\tuk\tstress\ttheme\tfrom\n"
 CANONICAL = (
     HEADER
     + "mi\t2\t10\tзайменник\tя\t\tЗайменники\tmi\t\t\n"
-    + "naro\t8\t10\tдієслово\tмати настрій\tnAro\tДієслова\tnaro\t-kano -tai -pin\t\n"
+    + "naro\t8\t10\tдієслово\tмати настрій\tnAro\tДієслова\tnaro\t-kano -nan -tai -pin\t\n"
 )
 INCOMPLETE = (
     HEADER
-    + "komo\t8\t10\tдієслово\tїсти\tkOmo\tДієслова\tkomo\t\t\n"
+    + "komo\t8\t10\tдієслово\tїсти\tkOmo\tДієслова\tkomo\t-nan\t\n"
     + "komotai\t11c\t-\tстан\tголодний\tkomotAi\t\tkomo + -tai\t\t\n"
-    + "stul\t8\t20\tдієслово\tсидіти\t\tДієслова\tstul\t-kano -tai\t\n"
+    + "stul\t8\t20\tдієслово\tсидіти\t\tДієслова\tstul\t-kano -nan -tai\t\n"
 )
 """Sound rows without some of their suffix forms."""
 MESSY = (
     "uk\thuli\tplace\tstress\ttheme\tfrom\tpos\tnosuf\r\n"
-    "мати  настрій\tnaro\t8\tnAro\tДієслова\tnaro\tдієслово\t-kano  -tai -pin\r\n"
+    "мати  настрій\tnaro\t8\tnAro\tДієслова\tnaro\tдієслово\t-kano  -nan -tai -pin\r\n"
     "я\t mi\t2\t\tЗайменники\tmi \tзайменник\t\r\n"
 )
 
@@ -43,7 +43,9 @@ def empty_blocks(file_name: str) -> str:
     return "\n".join(parts)
 
 
-class CliTest(unittest.TestCase):
+class CliCase(unittest.TestCase):
+    """Runs commands on files in a temporary directory."""
+
     def setUp(self) -> None:
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
@@ -70,6 +72,27 @@ class CliTest(unittest.TestCase):
     def read(self) -> str:
         return self.path.read_bytes().decode("utf-8")
 
+    def stdin(self, data: bytes, *, terminal: bool = False) -> io.BytesIO:
+        """Make `data` the standard input for the rest of the test."""
+        stream = io.BytesIO(data)
+        fake = mock.patch("sys.stdin", mock.Mock(buffer=stream, isatty=lambda: terminal))
+        fake.start()
+        self.addCleanup(fake.stop)
+        return stream
+
+    def fails(self, *args: str, code: int = 1) -> str:
+        """The output of a command that must fail and leave the dictionary as it is."""
+        before = self.path.read_bytes()
+        result, out = self.run_cli(*args)
+        self.assertEqual(result, code, out)
+        self.assertEqual(self.path.read_bytes(), before)
+        self.assertIn("error:", out)
+        self.assertNotIn("Traceback", out)
+        self.assertNotRegex(out, r"line 0|:0:")
+        return out
+
+
+class CliTest(CliCase):
     def test_normalize_rewrites_and_is_idempotent(self) -> None:
         self.write(MESSY)
         code, out = self.run_cli("normalize")
@@ -116,8 +139,8 @@ class CliTest(unittest.TestCase):
     def test_check_prints_the_todo_report_after_the_errors(self) -> None:
         self.write(
             CANONICAL
-            + "dubatai\t8\t20\tдієслово\tслово\tdubatAi\tДієслова\t\t-kano -tai -pin\t\n"
-            + "duba\t8\t30\tдієслово\tслово\t\tДієслова\tduba\t-kano -pin\t\n"
+            + "dubatai\t8\t20\tдієслово\tслово\tdubatAi\tДієслова\t\t-kano -nan -tai -pin\t\n"
+            + "duba\t8\t30\tдієслово\tслово\t\tДієслова\tduba\t-kano -nan -pin\t\n"
         )
         self.run_cli("normalize")
         self.run_cli("generate")
@@ -223,12 +246,25 @@ class CliTest(unittest.TestCase):
     def test_a_row_or_nosuf_settles_a_missing_form(self) -> None:
         self.write(
             HEADER
-            + "stul\t8\t20\tдієслово\tсидіти\t\tДієслова\tstul\t-kano -tai\t\n"
+            + "stul\t8\t20\tдієслово\tсидіти\t\tДієслова\tstul\t-kano -nan -tai\t\n"
             + "stulpin\t11\t10\tіменник\tслід\tstulpIn\t\tstul + -pin\t\t\n"
         )
         self.run_cli("generate")
         code, out = self.run_cli("check", "--no-todo")
         self.assertEqual(code, 0, out)
+
+    def test_forms_left_out_through_nosuf_are_listed_after_the_todo(self) -> None:
+        self.write(CANONICAL)
+        self.run_cli("generate")
+        code, out = self.run_cli("check")
+        self.assertEqual(code, 0, out)
+        self.assertIn("suffix forms not added: 4 (left out through 'nosuf')\n", out)
+        self.assertIn("  -nan: 1\n    naronan (3)\n", out)
+        _, out = self.run_cli("check", "--word", "naro", "--suffix", "kano")
+        self.assertIn("suffix forms not added: 1 ", out)
+        self.assertIn(":3: narokano: no reason given\n", out)
+        self.assertNotIn("not added", self.run_cli("check", "--kind", "no-pos")[1])
+        self.assertNotIn("not added", self.run_cli("check", "--no-todo")[1])
 
     def test_missing_suffix_forms_do_not_stop_the_other_commands(self) -> None:
         self.write_incomplete()

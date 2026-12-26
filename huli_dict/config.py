@@ -16,6 +16,17 @@ RULES_FILE: Final = "consolidated_rules.md"
 PRONUNCIATION_FILE: Final = "pronunciation.md"
 """The pronunciation reference with the stress table."""
 
+TRANSLATE_FILE: Final = "to_translate.md"
+"""Phrases waiting for a translation, in Huli and Ukrainian."""
+
+TEXT_FILES: Final = (RULES_FILE, PRONUNCIATION_FILE, TRANSLATE_FILE)
+"""Files with handwritten Huli text, searched for the words `remove` and `rename` change.
+decisions.md is left out: it is history."""
+
+LANGUAGE_NAME: Final = "huli"
+"""The word that is also the name of the language. The texts use it in both senses, which only a
+human can tell apart, so `rename` lists its lines there instead of changing them."""
+
 COLUMNS: Final = ("huli", "place", "n", "pos", "uk", "stress", "theme", "from", "nosuf", "note")
 """Canonical column order of the dictionary file."""
 
@@ -25,6 +36,10 @@ POSITION_STEP: Final = 10
 AUTO_POSITION: Final = "-"
 """`n` of a row without a manual position: it follows the numbered rows of its place,
 by the Huli alphabet (normalize.alphabet_key)."""
+
+UNKNOWN_STRESS: Final = "?"
+"""`stress` of a word whose stress is not known yet; `check` lists such words as to-do items.
+An empty `stress` of a word of several syllables is an error."""
 
 PARTS_OF_SPEECH: Final = (
     "дієслово",
@@ -44,7 +59,7 @@ PARTS_OF_SPEECH: Final = (
 VERB: Final = "дієслово"
 STATE: Final = "стан"
 
-SUFFIX_FORMS: Final = {VERB: ("-kano", "-tai", "-pin"), STATE: ("-sta", "-pin")}
+SUFFIX_FORMS: Final = {VERB: ("-kano", "-nan", "-tai", "-pin"), STATE: ("-sta", "-pin")}
 """Part of speech -> suffixes whose forms every such word has, or lists in `nosuf`.
 
 A word does not expect the suffix it is itself made with, the last suffix of
@@ -86,6 +101,7 @@ PLACES: Final = (
     "11d",
     "11e",
     "11f",
+    "11g",
     "12",
     "13",
     "13a",
@@ -133,6 +149,62 @@ THEMES: Final = (
 THEMES_PLACE: Final = "14"
 """Place of section 14: its rows appear only in theme lists, so they need a theme."""
 
+# --- Defaults of a new row (python huli.py add) ---
+
+_NOUN_ROW: Final = {"pos": "іменник", "theme": "Іменники"}
+_STATE_ROW: Final = {"pos": STATE, "theme": "Стани й прикметники"}
+_NUMBER_ROW: Final = {"pos": "число", "theme": "Числа"}
+_PARTICLE_ROW: Final = {"pos": "частка", "theme": "Частки"}
+
+AFFIX_DEFAULTS: Final[dict[str, dict[str, str]]] = {
+    "-kano": {"place": "11", **_NOUN_ROW, "n": AUTO_POSITION},
+    "-nan": {"place": "11", **_NOUN_ROW, "n": AUTO_POSITION},
+    "-pin": {"place": "11", **_NOUN_ROW, "n": AUTO_POSITION},
+    "-tai": {"place": "11c", **_STATE_ROW, "n": AUTO_POSITION},
+    "-sta": {"place": "11e", **_STATE_ROW, "n": AUTO_POSITION},
+    "-a": {"place": "10a.text", **_NUMBER_ROW},
+}
+"""The last suffix or ending of a formula -> values of the columns of a new row.
+
+Every suffix of SUFFIX_GROUPS and every ending of ENDINGS has an entry with
+its `place`. A column left out stays empty; an empty `n` puts the row last.
+"""
+
+PLACE_DEFAULTS: Final[dict[str, dict[str, str]]] = {
+    "2": {"pos": "займенник"},
+    "3a": {"theme": "Вказівні слова"},
+    "3b": {"theme": "Сторони"},
+    "5": _PARTICLE_ROW,
+    "5.text": {"pos": "прислівник"},
+    "6": _PARTICLE_ROW,
+    "7a": _PARTICLE_ROW,
+    "7c": _PARTICLE_ROW,
+    "8": {"pos": VERB, "theme": "Дієслова", "n": AUTO_POSITION},
+    "8a": _PARTICLE_ROW,
+    "8b": _PARTICLE_ROW,
+    "9": _STATE_ROW,
+    "9a": {"pos": "частка", "theme": "Ступені порівняння"},
+    "10": {"theme": "Кількість і множина"},
+    "10a": _NUMBER_ROW,
+    "10a.text": _NUMBER_ROW,
+    "11": _NOUN_ROW,
+    "11.days": {"pos": "прислівник", "theme": "Час"},
+    "11c": {**_STATE_ROW, "n": AUTO_POSITION},
+    "11e": {**_STATE_ROW, "n": AUTO_POSITION},
+    "11f": {**_NOUN_ROW, "n": AUTO_POSITION},
+    "13": {"pos": "займенник", "theme": "Зворотність і взаємність"},
+    "13a": {"pos": "сполучник", "theme": "Частки"},
+    "13b": {"pos": "прийменник", "theme": "Прийменники"},
+    "14": {"pos": "фраза"},
+}
+"""Place -> values of the columns of a new row given without a formula.
+
+Only what is usual in the place; a column whose value differs from word to
+word (the theme in place 2) is left out and stays empty.
+"""
+
+# --- The alphabet and the suffixes ---
+
 ALPHABET: Final = frozenset("abdefghijklmnopqrstuvxz")
 """Letters of the Huli alphabet (pronunciation.md, section 1), lowercase."""
 
@@ -146,7 +218,7 @@ FORMULA_JOIN: Final = " + "
 """Separator of the parts of a `from` formula, e.g. `stul + -kano`."""
 
 SUFFIX_GROUPS: Final = {
-    "Річ": ("-kano", "-pin"),
+    "Річ": ("-kano", "-nan", "-pin"),
     "Стан": ("-tai", "-sta"),
 }
 """The suffixes of Huli by what they make, as section 11d «Суфікси: групи і правило» lists them.
@@ -217,59 +289,8 @@ two vowels the longest of them that ends the consonant run starts the next
 syllable; otherwise only the last consonant does: vema-sta, but stul-kano.
 """
 
-STRESSED_SUFFIXES: Final = ("-tai", "-sta", "-pin")
+STRESSED_SUFFIXES: Final = ("-tai", "-sta", "-pin", "-nan")
 """Suffixes that take the stress (pronunciation.md, section 5)."""
-
-KNOWN_STRESS_GAPS: Final = frozenset(
-    {
-        "boma",
-        "doke",
-        "duba",
-        "dubakano",
-        "gova",
-        "hapo",
-        "hare",
-        "huli",
-        "ima",
-        "iri",
-        "lena",
-        "lihu",
-        "liri",
-        "luma",
-        "mala",
-        "maro",
-        "meto",
-        "minu",
-        "nato",
-        "nau",
-        "ove",
-        "pamaro",
-        "paro",
-        "predau",
-        "rado",
-        "sedau",
-        "seku",
-        "sondo",
-        "stulka",
-        "stulkana",
-        "tamo",
-        "tute",
-        "ui",
-        "unu",
-        "urikano",
-        "vema",
-        "vidi",
-        "vindo",
-        "voe",
-        "voli",
-        "zadau",
-    }
-)
-"""Words of several syllables whose stress is not known yet (lowercase).
-
-An empty stress is an error for any other such word. Remove a word from here
-once its stress is in the dictionary.
-"""
 
 
 # --- Generated blocks ---

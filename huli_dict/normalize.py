@@ -17,6 +17,10 @@ from .phonetics import rule_stress
 SHARED_COLUMNS = ("stress", "from")
 """Columns that must be equal in all rows of one form."""
 
+_WEAK_VALUES = {"stress": ("", config.UNKNOWN_STRESS), "from": ("",)}
+"""Shared column -> its values that tell nothing, each giving way to the later ones and
+all of them to any other value."""
+
 _SPACES = re.compile(" {2,}")
 
 
@@ -25,9 +29,10 @@ def normalize(entries: Iterable[Entry]) -> tuple[Entry, ...]:
 
     Cleans every field (the spacing of `from` formulas, quotes around a whole
     meaning, the spelling of `n` and `nosuf`), copies the shared columns to
-    the rows of the same form that leave them empty, fills the stress that a
-    rule of pronunciation.md gives, numbers the rows of each place (`n`; an
-    automatic `-` stays) and sorts the rows by form, place and `n`.
+    the rows of the same form that leave them empty or have an unknown
+    stress, fills the stress that a rule of pronunciation.md gives, numbers
+    the rows of each place (`n`; an automatic `-` stays) and sorts the rows by
+    form, place and `n`.
     """
     cleaned = [_clean_entry(e) for e in entries]
     filled = _fill_rule_stress(_fill_shared(cleaned))
@@ -126,30 +131,42 @@ def _clean_entry(entry: Entry) -> Entry:
 
 
 def _fill_shared(entries: Sequence[Entry]) -> list[Entry]:
-    """Copy each shared column to the empty cells of its form when the form has one value."""
-    known: dict[tuple[str, str], set[str]] = {}
+    """Give the rows of a form the one value of each shared column that the form has.
+
+    It replaces only weaker values (_WEAK_VALUES): a known stress fills the
+    rows with an empty or unknown one, an unknown one the empty rows.
+    """
+    found: dict[tuple[str, str], set[str]] = {}
     for entry in entries:
         for column in SHARED_COLUMNS:
-            if value := entry.value(column):
-                known.setdefault((entry.form, column), set()).add(value)
+            found.setdefault((entry.form, column), set()).add(entry.value(column))
+    shared = {key: _strongest(values, _WEAK_VALUES[key[1]]) for key, values in found.items()}
 
     result = []
     for entry in entries:
         updates = {}
         for column in SHARED_COLUMNS:
-            values = known.get((entry.form, column), set())
-            if not entry.value(column) and len(values) == 1:
-                updates[column] = next(iter(values))
+            value = shared[entry.form, column]
+            if value is not None and entry.value(column) in _WEAK_VALUES[column]:
+                updates[column] = value
         result.append(entry.with_values(updates) if updates else entry)
     return result
 
 
+def _strongest(values: set[str], weak: Sequence[str]) -> str | None:
+    """The value that replaces the weak ones; None when several others contradict each other."""
+    telling = values.difference(weak)
+    if telling:
+        return next(iter(telling)) if len(telling) == 1 else None
+    return max(values, key=weak.index)
+
+
 def _fill_rule_stress(entries: Sequence[Entry]) -> list[Entry]:
-    """Fill an empty stress where a rule gives it (maa -> maA, bomelasta -> bomelastA)."""
+    """Fill an empty or unknown stress where a rule gives it: maa -> maA, vemasta -> vemastA."""
     forms = {e.form for e in entries}
     result = []
     for entry in entries:
-        stress = None if entry.stress else rule_stress(entry.huli, forms, entry.from_)
+        stress = None if entry.known_stress else rule_stress(entry.huli, forms, entry.from_)
         result.append(entry.with_values({"stress": stress}) if stress else entry)
     return result
 

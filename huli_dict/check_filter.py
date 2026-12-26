@@ -1,7 +1,7 @@
 """The filters of the `check` command: which findings to print (pure).
 
-They narrow the to-do report and the list of missing suffix forms. What
-they leave out still counts: the caller counts errors before filtering.
+They narrow the to-do report and the lists of missing and skipped suffix
+forms. What they leave out still counts: the caller counts errors before filtering.
 """
 
 from collections.abc import Iterable
@@ -9,13 +9,16 @@ from dataclasses import dataclass, replace
 
 from .derivation import Derivations
 from .model import Entry
-from .suffix_forms import MissingForms
+from .suffix_forms import MissingForms, SkippedForm
 from .todo import KINDS, Todo
 
 SUFFIX_FORM = "suffix-form"
 """The kind of the missing suffix forms, which are errors and not to-do items."""
 
-FILTER_KINDS = (*KINDS, SUFFIX_FORM)
+SKIPPED_FORM = "skipped-form"
+"""The kind of the suffix forms left out through `nosuf`, listed after the to-do items."""
+
+FILTER_KINDS = (*KINDS, SUFFIX_FORM, SKIPPED_FORM)
 """The values of `check --kind`."""
 
 
@@ -25,10 +28,10 @@ class CheckFilter:
 
     `kinds`: only findings of these kinds (FILTER_KINDS). `forms`: only
     findings about these forms or the forms derived from them through `from`;
-    to-do items not about a word are left out. `suffixes`: only missing forms
-    with these suffixes. `max_depth`: only missing forms whose base is at most
+    to-do items not about a word are left out. `suffixes`: only missing or
+    skipped forms with these suffixes. `max_depth`: only such forms whose base is at most
     this many derivation steps from a form not made by a rule
-    (Derivations.depth). `suffixes` and `max_depth` speak of missing suffix
+    (Derivations.depth). `suffixes` and `max_depth` speak of suffix
     forms, so they leave out every to-do item. Empty sets and None set no
     condition.
     """
@@ -74,6 +77,19 @@ class CheckFilter:
             if suffixes:
                 shown.append(replace(m, suffixes=suffixes))
         return shown
+
+    def skipped_forms(
+        self, skipped: Iterable[SkippedForm], derivations: Derivations
+    ) -> list[SkippedForm]:
+        """The forms left out through `nosuf` that meet every condition, in their order."""
+        family = self._family(derivations)
+        return [
+            s
+            for s in skipped
+            if self._allows(SKIPPED_FORM, s.base, family)
+            and (not self.suffixes or s.suffix in self.suffixes)
+            and (self.max_depth is None or derivations.depth(s.base) <= self.max_depth)
+        ]
 
     def _family(self, derivations: Derivations) -> set[str]:
         return {f for form in self.forms for f in (form, *derivations.family(form))}

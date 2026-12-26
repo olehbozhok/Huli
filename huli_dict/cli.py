@@ -9,20 +9,17 @@ import sys
 from collections.abc import Callable, Sequence
 from pathlib import Path
 
-from . import config, files
+from . import cli_add, cli_remove, cli_rename, cli_set, config, files
 from .blocks import update_blocks
 from .build import build_data, build_sections, revision_and_source, to_json
 from .check_filter import FILTER_KINDS, CheckFilter
+from .console import EXIT_ERRORS, EXIT_OK, read_file, report, suffix_name
 from .derivation import Derivations
 from .dictionary import Processed, process
 from .model import Issue
 from .render import renderer
-from .suffix_forms import MissingForms, missing_forms
-from .todo import dictionary_todos, format_report, pronunciation_todos
-
-EXIT_OK = 0
-EXIT_ERRORS = 1
-EXIT_USAGE = 2  # argparse exits with this code on a wrong call
+from .suffix_forms import MissingForms, missing_forms, skipped_forms
+from .todo import dictionary_todos, format_report, format_skipped, pronunciation_todos
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -73,7 +70,8 @@ def _parser() -> argparse.ArgumentParser:
         description=(
             "Check the dictionary and the generated blocks of the reference: print every "
             "error with its file and line, then the to-do report: what is not an error but "
-            "should be fixed or filled in. A verb or a state without one of its suffix forms "
+            "should be fixed or filled in, and the suffix forms not added yet (their suffix is in "
+            "'nosuf'). A verb or a state without one of its suffix forms "
             "is an error here, though not in the other commands. Only errors set the exit "
             "code. Changes nothing."
         ),
@@ -85,7 +83,8 @@ def _parser() -> argparse.ArgumentParser:
     )
     narrow = check.add_argument_group(
         "filters",
-        "Narrow what is printed of the to-do report and of the missing suffix forms. Other "
+        "Narrow what is printed of the to-do report and of the missing and not added suffix "
+        "forms. Other "
         "errors are always printed; the number of errors and the exit code count everything. "
         "Filters combine (all must hold), a repeated filter adds values. Not with --no-todo.",
     )
@@ -93,7 +92,8 @@ def _parser() -> argparse.ArgumentParser:
         "--kind",
         action="append",
         choices=FILTER_KINDS,
-        help="only to-do items of this kind, or the missing suffix forms (suffix-form)",
+        help="only to-do items of this kind, the missing suffix forms "
+        "(suffix-form), or the forms left out through 'nosuf' (skipped-form)",
     )
     narrow.add_argument(
         "--word",
@@ -104,18 +104,19 @@ def _parser() -> argparse.ArgumentParser:
     narrow.add_argument(
         "--suffix",
         action="append",
-        type=_suffix,
+        type=suffix_name,
         choices=config.KNOWN_SUFFIXES,
         metavar="SUFFIX",
-        help=f"only missing suffix forms with this suffix ({', '.join(config.KNOWN_SUFFIXES)}): "
+        help="only missing and not added suffix forms with this suffix "
+        f"({', '.join(config.KNOWN_SUFFIXES)}): "
         "--suffix=-tai or --suffix tai, since argparse takes '--suffix -tai' for two options",
     )
     narrow.add_argument(
         "--max-depth",
         type=_depth,
         metavar="N",
-        help="only missing suffix forms of words at most N derivation steps from a word "
-        "not made by a rule (0: forms of such words only; komotai is 1)",
+        help="only missing and not added suffix forms of words at most N derivation steps "
+        "from a word not made by a rule (0: forms of such words only; komotai is 1)",
     )
     check.set_defaults(run=run_check, parser=check)
 
@@ -135,6 +136,11 @@ def _parser() -> argparse.ArgumentParser:
         help="only report blocks that are out of date; change nothing",
     )
     generate.set_defaults(run=run_generate)
+
+    cli_add.add_parser(commands, common)
+    cli_remove.add_parser(commands, common)
+    cli_rename.add_parser(commands, common)
+    cli_set.add_parser(commands, common)
 
     site = argparse.ArgumentParser(add_help=False)
     site.add_argument(
@@ -177,20 +183,20 @@ def _parser() -> argparse.ArgumentParser:
 def run_normalize(args: argparse.Namespace) -> int:
     """Rewrite the dictionary canonically, then report what remains wrong."""
     path = args.root / config.DICTIONARY_FILE
-    text = _read(path)
+    text = read_file(path)
     if text is None:
         return EXIT_ERRORS
     name = files.display(path)
     result = process(text, name)
     if result.canonical is None:
-        _report(result.errors)
+        report(result.errors)
         print(f"{name}: not rewritten, fix the broken rows first")
         return EXIT_ERRORS
     changed = files.write_text(path, result.canonical)
     print(f"{name}: {'normalized' if changed else 'already canonical'}")
     # Validate the written text, so that line numbers point into the file as it is now.
     errors = process(result.canonical, name).errors
-    _report(errors)
+    report(errors)
     return EXIT_ERRORS if errors else EXIT_OK
 
 
@@ -206,7 +212,7 @@ def run_check(args: argparse.Namespace) -> int:
     if args.no_todo and check_filter.active:
         parser.error("the filters do not go with --no-todo: drop one or the other")
     path = args.root / config.DICTIONARY_FILE
-    text = _read(path)
+    text = read_file(path)
     if text is None:
         return EXIT_ERRORS
     name = files.display(path)
@@ -216,7 +222,7 @@ def run_check(args: argparse.Namespace) -> int:
     errors = list(result.errors)
     if result.canonical is not None and result.canonical != text:
         errors.insert(0, Issue(name, 0, "not in canonical form", "run: python huli.py normalize"))
-    _report(errors)
+    report(errors)
     form_errors = _check_suffix_forms(result, name, check_filter)
     # Blocks are compared with fresh content only when the dictionary is sound;
     # missing suffix forms do not matter here, as they do not stop `generate`.
@@ -231,12 +237,12 @@ def run_check(args: argparse.Namespace) -> int:
 def run_generate(args: argparse.Namespace) -> int:
     """Fill the generated blocks from the dictionary (or report stale ones with --check)."""
     path = args.root / config.DICTIONARY_FILE
-    text = _read(path)
+    text = read_file(path)
     if text is None:
         return EXIT_ERRORS
     result = process(text, files.display(path))
     if result.errors:
-        _report(result.errors)
+        report(result.errors)
         print("not generated: fix the dictionary errors first")
         return EXIT_ERRORS
     errors = _update_all_blocks(args.root, result, write=not args.check)
@@ -247,14 +253,14 @@ def run_build(args: argparse.Namespace) -> int:
     """Build the page into the build directory; write nothing if the dictionary has errors."""
     root: Path = args.root
     path = root / config.DICTIONARY_FILE
-    text = _read(path)
-    rules = _read(root / config.RULES_FILE)
-    pronunciation = _read(root / config.PRONUNCIATION_FILE)
+    text = read_file(path)
+    rules = read_file(root / config.RULES_FILE)
+    pronunciation = read_file(root / config.PRONUNCIATION_FILE)
     if text is None or rules is None or pronunciation is None:
         return EXIT_ERRORS
     result = process(text, files.display(path))
     if result.errors:
-        _report(result.errors)
+        report(result.errors)
         print("not built: fix the dictionary errors first")
         return EXIT_ERRORS
     try:
@@ -349,13 +355,13 @@ def _update_all_blocks(root: Path, result: Processed | None, *, write: bool) -> 
     errors = 0
     for file_name, keys in config.GENERATED_BLOCKS.items():
         path = root / file_name
-        text = _read(path)
+        text = read_file(path)
         if text is None:
             errors += 1
             continue
         name = files.display(path)
         updated = update_blocks(text, name, keys, render)
-        _report(updated.issues)
+        report(updated.issues)
         errors += len(updated.issues)
         if updated.text is None or updated.text == text:
             continue
@@ -363,7 +369,7 @@ def _update_all_blocks(root: Path, result: Processed | None, *, write: bool) -> 
             files.write_text(path, updated.text)
             print(f"{name}: generated blocks updated")
         else:
-            _report(
+            report(
                 [Issue(name, 0, "generated blocks are out of date", "run: python huli.py generate")]
             )
             errors += 1
@@ -381,7 +387,7 @@ def _check_suffix_forms(result: Processed, name: str, check_filter: CheckFilter)
         return 0
     missing = missing_forms(result.entries)
     shown = check_filter.missing_forms(missing, Derivations.from_entries(result.entries))
-    _report([m.issue(name) for m in shown])
+    report([m.issue(name) for m in shown])
     if hidden := _count_forms(missing) - _count_forms(shown):
         print(f"{name}: missing suffix forms hidden by the filters: {hidden}")
     return len(missing)
@@ -406,11 +412,22 @@ def _print_todo(root: Path, result: Processed, check_filter: CheckFilter) -> Non
         print(f"to do: {len(todos)}" if todos else "to do: nothing")
     for line in format_report(shown):
         print(line)
+    _print_skipped(result, files.display(root / config.DICTIONARY_FILE), check_filter)
 
 
-def _suffix(value: str) -> str:
-    """A suffix of --suffix with its leading mark, which may be left out: `tai` -> `-tai`."""
-    return config.SUFFIX_MARK + value.casefold().removeprefix(config.SUFFIX_MARK)
+def _print_skipped(result: Processed, name: str, check_filter: CheckFilter) -> None:
+    """Print the suffix forms `nosuf` leaves out; for a word or a suffix, with the reasons."""
+    derivations = Derivations.from_entries(result.entries)
+    skipped = check_filter.skipped_forms(skipped_forms(result.entries), derivations)
+    if not skipped:
+        return
+    reasons = bool(check_filter.forms or check_filter.suffixes)
+    print()
+    print(f"suffix forms not added: {len(skipped)} (left out through 'nosuf')")
+    for line in format_skipped(skipped, name, reasons=reasons):
+        print(line)
+    if not reasons:
+        print("    the reasons: check --kind skipped-form --suffix kano, or --word FORM")
 
 
 def _depth(value: str) -> int:
@@ -418,22 +435,3 @@ def _depth(value: str) -> int:
     if not (value.isascii() and value.isdigit()):
         raise argparse.ArgumentTypeError(f"not a whole number 0 or more: {value!r}")
     return int(value)
-
-
-def _read(path: Path) -> str | None:
-    """Text of a UTF-8 file, or None after printing why it cannot be read."""
-    name = files.display(path)
-    if not path.is_file():
-        print(f"error: {name} not found", file=sys.stderr)
-        return None
-    try:
-        return files.read_text(path)
-    except UnicodeDecodeError as error:
-        print(f"error: {name}: not valid UTF-8 at byte {error.start}", file=sys.stderr)
-        print("    hint: save the file in UTF-8 encoding", file=sys.stderr)
-        return None
-
-
-def _report(issues: Sequence[Issue]) -> None:
-    for issue in issues:
-        print(f"error: {issue}")

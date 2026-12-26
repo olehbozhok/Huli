@@ -26,7 +26,7 @@ ENTRIES = (
     Entry("mi urra", "2", "ми"),
     Entry("kadi", "5.text", "«іноді»", "kAdi", "Час"),
     Entry("aau", "8", "боліти; з **fa** — завдавати болю (комусь)", "aAu", "Дієслова"),
-    Entry("duba", "8", "лежати", theme="Дієслова"),
+    Entry("duba", "8", "лежати", "?", theme="Дієслова"),
     Entry("fa", "8a", "змусити когось діяти", theme="Частки"),
     Entry("aau", "11", "біль", "aAu", "Іменники"),
     Entry("Hou Aro", "9.text", "стала назва свята, як **rakto boma**"),
@@ -137,6 +137,15 @@ class WordTest(unittest.TestCase):
         word = self.words["hou aro"]
         self.assertEqual((word["stress"], word["reading"], word["ipa"]), (None, None, "ˈxɔu arɔ"))
 
+    def test_phrase_ipa_leaves_a_word_of_unknown_stress_unmarked(self) -> None:
+        entries = [
+            Entry("vema", "9", "x", "?"),
+            Entry("mava vema", "7", "y"),
+            Entry("mava", "10", "z", "mAva"),
+        ]
+        found = {w["form"]: w["ipa"] for w in words(entries, {e.form: e.huli for e in entries})}
+        self.assertEqual(found["mava vema"], "ˈmaʋa ʋɛma")
+
     def test_from_is_null_unless_derived(self) -> None:
         self.assertIsNone(self.words["hou"]["from"])
         self.assertIsNone(self.words["mi"]["from"])
@@ -237,6 +246,7 @@ class GroupsTest(unittest.TestCase):
             [(s["form"], s["section"], s["group"]) for s in suffixes(rows)],
             [
                 ("-kano", "11a", "Річ"),
+                ("-nan", None, "Річ"),
                 ("-pin", None, "Річ"),
                 ("-tai", "11c", "Стан"),
                 ("-sta", None, "Стан"),

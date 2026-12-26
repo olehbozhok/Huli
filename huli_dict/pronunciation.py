@@ -9,9 +9,15 @@ import re
 from dataclasses import dataclass
 
 from . import config
+from .markdown import is_table_row, table_cells
 from .phonetics import mark_stress, secondary_stress_indexes
 
 CYRILLIC_VOWELS = frozenset("аеєиіїоуюя")
+
+_CYRILLIC_LETTERS = str.maketrans("abdefghijklmnoprstuvz", "абдефґхійклмнопрстувз")
+"""The Cyrillic letter of each Huli letter, as section 2 of pronunciation.md reads them."""
+
+_QUOTE = re.compile(r"«([^»]+)»")
 
 _TABLE_ROW = re.compile(
     r"^\| \*\*(?P<text>[^*]+)\*\* \| (?P<reading>[^|]+?) \| \[(?P<ipa>[^\]]+)\] \|"
@@ -47,6 +53,19 @@ def examples(text: str) -> list[Example]:
 def words_of(text: str) -> list[str]:
     """The words of a Huli example, without punctuation."""
     return re.sub(r"[^\w ]", "", text).split()
+
+
+def has_cyrillic_reading(line: str, word: str) -> bool:
+    """Whether a line spells a Huli word in Cyrillic letters: in quotes, or as a table cell.
+
+    The stress capital does not matter, and `ts` may be written «ц».
+    """
+    spelled = word.casefold().translate(_CYRILLIC_LETTERS)
+    readings = _QUOTE.findall(line) + (table_cells(line) if is_table_row(line) else [])
+    return any(
+        f" {spelled} " in f" {' '.join(words_of(r.casefold().replace('ц', 'тс')))} "
+        for r in readings
+    )
 
 
 def is_cyrillic(reading: str) -> bool:
