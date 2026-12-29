@@ -746,12 +746,13 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 - **Dau lu sta piu boma** — День стане кращим.
 
 ## 10. Кількість
-<!-- generated: table 10 hash=e7757462e126 -->
+<!-- generated: table 10 hash=ecfd4207db4a -->
 | Huli | Значення |
 |------|----------|
 | **mava** | багато / великий; перед прикметником чи станом — дуже |
 | **mala** | мало |
-| **har** | кожен; з **urra** — усі, усе (розділ 10b) |
+| **har** | кожен; **har** … **urra** — усі, увесь (розділ 10b) |
+| **har urra** | усе (про речі) |
 | **urra** | множина (після іменника) |
 <!-- /generated -->
 
@@ -1392,7 +1393,7 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 
 ## 14. Словник за темами
 
-<!-- generated: themes hash=7244114326ca -->
+<!-- generated: themes hash=6046456a74de -->
 ### Привітання та ввічливість
 - **dakto boma** — добрий день
 - **doke** — дякую
@@ -1431,7 +1432,7 @@ balabala, balabalasta, bemmtai, bemmtaista, blubutai, blubutaista, boma, bomasta
 aau, aaukano, aaupin, aro, balabalapin, balabalastapin, bemm, bemmkano, bemmpin, bemmtaipin, blubupin, blubutaipin, bomapin, bomastapin, bomelapin, bomelastapin, brafi, bro, bupo, dau, dokekano, dokenan, dokepin, doketaipin, dubakano, dubataipin, fukopin, fukostapin, gadukano, gadupin, gepakano, gepanan, gepapin, gepataipin, gova, grondo, hapokano, hapopin, hapotaipin, hare, hizumukano, hizumunan, hizumutaipin, houpin, houstapin, hubu, hubunan, hubupin, hubutaipin, imanan, imataipin, irikano, irinan, iripin, iritaipin, juvapin, juvastapin, kakano, kalsi, kanan, kapin, kataipin, kisu, komokano, komonan, komopin, komotaipin, konomokano, konomonan, konomopin, konomotaipin, kostonan, krekkano, kreknan, krekpin, krektaipin, kura, kurapin, kurataipin, lin, lin grondo urra, liripin, liristapin, loko, lumapin, lumataipin, maro, metokano, metopin, metotaipin, minu, mnemo, mnemokano, mnemopin, mnemotaipin, murrpin, murrtaipin, nami, naro, nato, nomokano, nomonan, nomopin, nomotaipin, pamaro, pangokano, pangopin, pangotaipin, parnan, paro, parpin, partaipin, potepin, prostopin, prostostapin, purakano, puranan, purapin, purataipin, radopin, radostapin, rafi, sabi, sabinan, sabitaipin, saka, sakanan, sakapin, sakataipin, seku, sondo, sosen, srafi, sro, stulka, stulkana, stulkano, stultaipin, tainan, tasakano, tasanan, tasapin, tasataipin, tempo, trebnan, tsukukano, tsukupin, tsukutaipin, tsume, urikano, uritaipin, varna, vemapin, vemastapin, venpin, ventaipin, vidipin, viditaipin, vindo, voe, volinan, zahupin, zahutaipin, zdorpin, zdorstapin
 
 ### Кількість і множина
-har, mala, mava, urra
+har, har urra, mala, mava, urra
 
 ### Ступені порівняння
 anpiu, anpiupiu, piu, piupiu
