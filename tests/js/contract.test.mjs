@@ -248,8 +248,8 @@ test("the alternation and the word fuzzy add no noise to the reviewers' noise qu
       "про",
       [
         "iri", "prosto", "luma", "par", "kura", "iripin", "parnan", "parpin", "prostopin",
-        "kurapin", "partai", "gepanan", "partaipin", "partaista", "juva", "kanan", "balabalasta",
-        "lu doke",
+        "kurapin", "partai", "gepanan", "partaipin", "partaista", "juva", "har urra",
+        "kanan", "balabalasta", "lu doke",
       ],
     ],
     // a known form of «знати» is no typo of «знак» (bupo); sta ven has «знає», another form

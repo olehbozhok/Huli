@@ -24,6 +24,7 @@ import { normalize, readingParts, splitWords, tokenize } from "./text.js";
 /** @typedef {import('./types.js').Word} Word */
 /** @typedef {import('./types.js').Run} Run */
 /** @typedef {import('./types.js').WordHit} WordHit */
+/** @typedef {import('./types.js').MeaningHit} MeaningHit */
 /** @typedef {import('./types.js').FamilyNode} FamilyNode */
 /** @typedef {import('./types.js').SectionGroup} SectionGroup */
 /** @typedef {import('./types.js').Decomposition} Decomposition */
@@ -317,6 +318,22 @@ function hitItem(index, hit) {
 }
 
 /**
+ * `form — meaning; meaning` as a list item, each meaning in full, as on the card.
+ * @param {Index} index
+ * @param {string} form
+ * @param {number[]} [meanings] Numbers of the meanings to show; all by default.
+ * @returns {HTMLLIElement}
+ */
+function fullItem(index, form, meanings) {
+  const all = index.words.get(form)?.meanings ?? [];
+  const shown = meanings ? meanings.map((m) => all[m]) : all;
+  return el("li", {}, [
+    wordLink(index, form),
+    ...shown.flatMap((m, k) => [k ? "; " : " — ", ...runNodes(m.uk)]),
+  ]);
+}
+
+/**
  * A meaning or a note as text with links for its Huli words.
  * @param {Run[]} runs
  * @returns {Child[]}
@@ -545,6 +562,22 @@ function layerView(index, result, layer) {
       return group(TEXT.layers.compound, [
         revealList(list, layer.hits, layer.shown, item, TEXT.moreWords),
         numbersNote(index, result),
+      ]);
+    }
+    case "exact":
+      return group(TEXT.layers.exact, [
+        el(
+          "ul",
+          { className: "hits" },
+          layer.hits.map((hit) => fullItem(index, hit.form)),
+        ),
+      ]);
+    case "uk-meaning": {
+      /** @param {MeaningHit} hit */
+      const item = (hit) => fullItem(index, hit.form, hit.meanings);
+      const list = el("ul", { className: "hits" });
+      return group(TEXT.layers["uk-meaning"], [
+        revealList(list, layer.hits, layer.shown, item, TEXT.moreWords),
       ]);
     }
     case "sentences":

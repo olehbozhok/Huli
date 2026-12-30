@@ -167,12 +167,23 @@ class RunsTest(unittest.TestCase):
 
 
 class ShortMeaningTest(unittest.TestCase):
-    def test_cut_at_the_first_end(self) -> None:
+    def test_equal_variants_stay(self) -> None:
+        self.assertEqual(short_meaning("наповнювати; виконувати"), "наповнювати; виконувати")
+        self.assertEqual(short_meaning("наповнене; виконане (розділ 11f)"), "наповнене; виконане")
+        self.assertEqual(short_meaning("це; цей / ця (перед іменником)"), "це; цей / ця")
+        self.assertEqual(short_meaning("багато / великий; перед станом — дуже"), "багато / великий")
+
+    def test_variants_that_do_not_fit_are_left_out(self) -> None:
+        self.assertEqual(
+            short_meaning("балакати / розмовляти з кимось / спілкуватися"),
+            "балакати / розмовляти з кимось",
+        )
+
+    def test_explanations_are_left_out(self) -> None:
         self.assertEqual(short_meaning("боліти; з **fa** — завдавати"), "боліти")
         self.assertEqual(short_meaning("людина (розділ 3c)"), "людина")
         self.assertEqual(short_meaning("дзвін — звук (розділ 8)"), "дзвін")
         self.assertEqual(short_meaning("кожен; з **urra** — усі"), "кожен")
-        self.assertEqual(short_meaning("балакати / розмовляти з кимось"), "балакати")
         self.assertEqual(
             short_meaning("позначає приналежність: X + **de** + те, чому X належить"),
             "позначає приналежність",
@@ -186,7 +197,7 @@ class ShortMeaningTest(unittest.TestCase):
         self.assertEqual(
             short_meaning("питальне слово «навіщо?» / «з якою метою?»"), "питальне слово «навіщо?»"
         )
-        self.assertEqual(short_meaning("слово «так: ні / хто»; x"), "слово «так: ні / хто»")
+        self.assertEqual(short_meaning("слово «так: ні / хто»; x"), "слово «так: ні / хто»; x")
         long = short_meaning("дуже довге значення з назвою «перше друге третє четверте»")
         self.assertEqual(long, "дуже довге значення з назвою…")
         self.assertEqual(
@@ -200,7 +211,7 @@ class ShortMeaningTest(unittest.TestCase):
         self.assertEqual(short_meaning("як **rakto boma**"), "як rakto boma")
 
     def test_starting_with_an_end_keeps_the_text(self) -> None:
-        self.assertEqual(short_meaning("(скільки часу) тому; без числа"), "(скільки часу) тому")
+        self.assertEqual(short_meaning("(скільки часу) тому (розділ 11)"), "(скільки часу) тому")
 
     def test_long_text_is_cut_after_a_word(self) -> None:
         self.assertEqual(

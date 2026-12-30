@@ -356,23 +356,33 @@ def runs(text: str, forms: Mapping[str, str]) -> list[Run]:
     return result
 
 
-_SHORT_ENDS = (";", ": ", " (", " / ", " — ")
+_PART_END = ";"
+_VARIANT_END = " / "
+_EXPLANATION_ENDS = (": ", " — ")
+_NOTE_START = " ("
 _ELLIPSIS = "…"
 _WORD_END = re.compile(r"\w{3}\W* $")
 _PAIRS = {"«": "»", "(": ")"}
 
 
 def short_meaning(text: str) -> str:
-    """The meaning for the glosser: up to the first of _SHORT_ENDS, without markup.
+    """The meaning for lists and the glosser: its equal variants, without markup.
 
-    An end inside «quotes» or parentheses does not count, nor one at the very
-    start. A meaning that is one «quoted» phrase loses its quotes. A text longer
-    than config.SHORT_MEANING_LENGTH is cut after a whole word of three letters
-    or more (not a preposition), outside quotes and parentheses, and ends with «…».
+    Variants are separated by `;` or ` / `. The first is always there, the next
+    ones while all fit in config.SHORT_MEANING_LENGTH. A note in parentheses and
+    what follows `: ` or ` — ` are left out; a later part with such an
+    explanation («іменник — любов») ends the variants. A mark inside «quotes» or
+    parentheses does not count, nor one at the very start. A meaning that is one
+    «quoted» phrase loses its quotes. A first variant that is too long is cut
+    after a whole word of three letters or more (not a preposition), outside
+    quotes and parentheses, and ends with «…».
     """
-    full = plain(text).strip()
-    cut = next((i for i in _outside_pairs(full) if i > 0 and full.startswith(_SHORT_ENDS, i)), None)
-    short = full[:cut].strip()
+    short = ""
+    for separator, variant in _variants(plain(text).strip()):
+        longer = short + separator + variant
+        if short and len(longer) > config.SHORT_MEANING_LENGTH:
+            break
+        short = longer
     if re.fullmatch(r"«[^«»]+»", short):
         short = short[1:-1]
     room = config.SHORT_MEANING_LENGTH - len(_ELLIPSIS)
@@ -381,6 +391,34 @@ def short_meaning(text: str) -> str:
     ends = [i for i in _outside_pairs(short) if i <= room and _WORD_END.search(short[: i + 1])]
     kept = short[: ends[-1]] if ends else re.sub(r"[«»()]", "", short)[:room]
     return kept.rstrip(",:;/—–- ") + _ELLIPSIS
+
+
+def _variants(text: str) -> Iterator[tuple[str, str]]:
+    """The equal variants of a meaning, each with the separator before it."""
+    for number, part in enumerate(_split(text, _PART_END)):
+        head = _before(part, _EXPLANATION_ENDS)
+        if number and head != part:
+            return
+        for k, variant in enumerate(_split(head, _VARIANT_END)):
+            separator = _VARIANT_END if k else "; " if number else ""
+            yield separator, _before(variant, (_NOTE_START,))
+
+
+def _split(text: str, separator: str) -> list[str]:
+    """The text split at the separators outside «quotes» and parentheses."""
+    parts: list[str] = []
+    start = 0
+    for index in _outside_pairs(text):
+        if index > 0 and text.startswith(separator, index):
+            parts.append(text[start:index].strip())
+            start = index + len(separator)
+    return [*parts, text[start:].strip()]
+
+
+def _before(text: str, ends: tuple[str, ...]) -> str:
+    """The text up to the first of the ends outside «quotes» and parentheses."""
+    cut = next((i for i in _outside_pairs(text) if i > 0 and text.startswith(ends, i)), None)
+    return text[:cut].strip()
 
 
 def _outside_pairs(text: str) -> Iterator[int]:
