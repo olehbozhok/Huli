@@ -1393,7 +1393,7 @@ Y може бути й часом (**za** / **pre** без числа, розд�
 
 ## 14. Словник за темами
 
-<!-- generated: themes hash=6046456a74de -->
+<!-- generated: themes hash=b11247fb471e -->
 ### Привітання та ввічливість
 - **dakto boma** — добрий день
 - **doke** — дякую
@@ -1441,7 +1441,7 @@ anpiu, anpiupiu, piu, piupiu
 dek, deka, du, dua, kvar, kvara, kvin, mil, nau, nul, ok, sep, ses, tri, tria, tsent, unu, unua
 
 ### Час
-dakto, hai, jo, kadi, nokto, predau, rakto, sedau, vekto, zadau
+dakto, hai, jo, kadi, nokto, pre aro, predau, rakto, sedau, vekto, za aro, zadau
 
 ### Прийменники
 de, fro, nad, nar, ove, pik, pre, su, thro, tovo, ui, za, zai, zak

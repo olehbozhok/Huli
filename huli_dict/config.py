@@ -95,6 +95,7 @@ PLACES: Final = (
     "10b",
     "11",
     "11.days",
+    "11.text",
     "11a",
     "11b",
     "11c",
@@ -115,7 +116,7 @@ tables gets one extra place per additional table: `11.days` is the table of
 the nearest days in section 11. Words described in the text of a section that
 has a word table get the place `<section>.text`, so that they stay out of
 the table: `5.text` (kadi, jo, hai, addo), `8.text` and `9.text` (fixed
-phrases), `10a.text` (ordinal numbers).
+phrases), `10a.text` (ordinal numbers), `11.text` (za aro, pre aro).
 """
 
 PLACE_PART_MARK: Final = "."
